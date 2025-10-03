@@ -26,7 +26,7 @@ provider:
             - dynamodb:Scan
           Resource:
             - arn:aws:dynamodb:${self:provider.region}:*:table/${env:USERS_TABLE, "QuizApi-Users"}
-            - arn:aws:dynamodb:${self:provider.region}:*:table/${env:USERS_TABLE, "QuizApi-Users"}/index/username-index   # 👈 add this
+            - arn:aws:dynamodb:${self:provider.region}:*:table/${env:USERS_TABLE, "QuizApi-Users"}/index/username-index
             - arn:aws:dynamodb:${self:provider.region}:*:table/${env:QUIZZES_TABLE, "QuizApi-Quizzes"}
             - arn:aws:dynamodb:${self:provider.region}:*:table/${env:QUIZZES_TABLE, "QuizApi-Quizzes"}/index/by-user
             - arn:aws:dynamodb:${self:provider.region}:*:table/${env:QUESTIONS_TABLE, "QuizApi-Questions"}

@@ -1,12 +1,12 @@
 @base = https://e89h2m8isg.execute-api.eu-north-1.amazonaws.com/dev
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJhNTFlZGYwNS02MjIzLTQyMWUtOWNjMi1lMDU0NWVjZDFhNjAiLCJ1c2VybmFtZSI6Imdpbm8iLCJpYXQiOjE3NTkzNTY5MDMsImV4cCI6MTc1OTQwMDEwM30.8BpOBBzNVOB-avh03MApifGdn1ZkRhUGyxDPYz-pZ_U
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIzMzI3OTkxNi1jYWMxLTQwNWYtYmZmMy1kYzk0MTI1ZGU4YjYiLCJ1c2VybmFtZSI6InZpZGVvdGVzdCIsImlhdCI6MTc1OTQ4ODg5OCwiZXhwIjoxNzU5NTMyMDk4fQ.j2SFUDsEyNIcd_kpY48mGNnULrjyO5jhL_M3APmdoLA
 
 ### Signup a new user
 POST {{base}}/auth/signup
 Content-Type: application/json
 
 {
-  "username": "gino",
+  "username": "videotest",
   "password": "pass123"
 }
 
@@ -15,7 +15,7 @@ POST {{base}}/auth/login
 Content-Type: application/json
 
 {
-  "username": "gino",
+  "username": "videotest",
   "password": "pass123"
 }
 
@@ -29,12 +29,12 @@ Content-Type: application/json
 }
 
 ### Add a question 
-POST {{base}}/quiz/b7a747a4-f28a-4fee-a296-1dcf3369e513/questions
+POST {{base}}/quiz/274e83ab-3ad6-4299-8bbf-5d26c78fbfff/questions
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "question": "What is the largest city in Sweden?",
+  "question": "What is the capital city in Sweden?",
   "answer": "Stockholm",
   "lon": 18.0686,
   "lat": 59.3293
@@ -44,10 +44,10 @@ Content-Type: application/json
 GET {{base}}/quiz
 
 ### Get a specific quiz with questions
-GET {{base}}/quiz?id=b7a747a4-f28a-4fee-a296-1dcf3369e513
+GET {{base}}/quiz?id=274e83ab-3ad6-4299-8bbf-5d26c78fbfff
 
 ### Register a score 
-POST {{base}}/quiz/b7a747a4-f28a-4fee-a296-1dcf3369e513/score
+POST {{base}}/quiz/274e83ab-3ad6-4299-8bbf-5d26c78fbfff/score
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -56,9 +56,9 @@ Content-Type: application/json
 }
 
 ### Get leaderboard for a quiz
-GET {{base}}/quiz/b7a747a4-f28a-4fee-a296-1dcf3369e513/leaderboard
+GET {{base}}/quiz/274e83ab-3ad6-4299-8bbf-5d26c78fbfff/leaderboard
 
 
 ### Remove quiz through quizID
-DELETE https://e89h2m8isg.execute-api.eu-north-1.amazonaws.com/dev/quiz/b7a747a4-f28a-4fee-a296-1dcf3369e513
+DELETE https://e89h2m8isg.execute-api.eu-north-1.amazonaws.com/dev/quiz/274e83ab-3ad6-4299-8bbf-5d26c78fbfff
 Authorization: Bearer {{token}}
