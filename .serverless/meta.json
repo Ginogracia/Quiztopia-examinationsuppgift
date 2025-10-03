@@ -1,0 +1,5144 @@
+{
+  "C:\\Users\\ginog\\Desktop\\Skola\\Folkuniversitetet\\quiztopia-examinationsuppgift\\serverless.yml": {
+    "versionFramework": "4.19.1",
+    "servicePath": "C:\\Users\\ginog\\Desktop\\Skola\\Folkuniversitetet\\quiztopia-examinationsuppgift\\serverless.yml",
+    "serviceConfigFileName": "serverless.yml",
+    "service": {
+      "service": "quiz-api",
+      "frameworkVersion": "4",
+      "provider": {
+        "name": "aws",
+        "runtime": "nodejs18.x",
+        "region": "eu-north-1",
+        "environment": {
+          "JWT_SECRET": "<REDACTED>",
+          "USERS_TABLE": "QuizApi-Users",
+          "QUIZZES_TABLE": "QuizApi-Quizzes",
+          "QUESTIONS_TABLE": "QuizApi-Questions",
+          "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+          "LEADERBOARD_SCORE_INDEX": "score-index"
+        },
+        "iam": {
+          "role": {
+            "statements": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:PutItem",
+                  "dynamodb:GetItem",
+                  "dynamodb:UpdateItem",
+                  "dynamodb:DeleteItem",
+                  "dynamodb:BatchWriteItem",
+                  "dynamodb:Query",
+                  "dynamodb:Scan"
+                ],
+                "Resource": [
+                  "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Users",
+                  "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Users/index/username-index",
+                  "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Quizzes",
+                  "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Quizzes/index/by-user",
+                  "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Questions",
+                  "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Leaderboard",
+                  "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Leaderboard/index/score-index"
+                ]
+              }
+            ]
+          }
+        },
+        "stage": "dev",
+        "versionFunctions": true,
+        "compiledCloudFormationTemplate": {
+          "AWSTemplateFormatVersion": "2010-09-09",
+          "Description": "The AWS CloudFormation template for this Serverless application",
+          "Resources": {
+            "SignupLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/quiz-api-dev-signup"
+              }
+            },
+            "LoginLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/quiz-api-dev-login"
+              }
+            },
+            "GetQuizLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/quiz-api-dev-getQuiz"
+              }
+            },
+            "CreateQuizLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/quiz-api-dev-createQuiz"
+              }
+            },
+            "DeleteQuizLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/quiz-api-dev-deleteQuiz"
+              }
+            },
+            "AddQuestionLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/quiz-api-dev-addQuestion"
+              }
+            },
+            "RegisterScoreLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/quiz-api-dev-registerScore"
+              }
+            },
+            "GetLeaderboardLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/quiz-api-dev-getLeaderboard"
+              }
+            },
+            "IamRoleLambdaExecution": {
+              "Type": "AWS::IAM::Role",
+              "Properties": {
+                "AssumeRolePolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Principal": {
+                        "Service": [
+                          "lambda.amazonaws.com"
+                        ]
+                      },
+                      "Action": [
+                        "sts:AssumeRole"
+                      ]
+                    }
+                  ]
+                },
+                "Policies": [
+                  {
+                    "PolicyName": {
+                      "Fn::Join": [
+                        "-",
+                        [
+                          "quiz-api",
+                          "dev",
+                          "lambda"
+                        ]
+                      ]
+                    },
+                    "PolicyDocument": {
+                      "Version": "2012-10-17",
+                      "Statement": [
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:CreateLogStream",
+                            "logs:CreateLogGroup",
+                            "logs:TagResource"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/quiz-api-dev*:*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:PutLogEvents"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/quiz-api-dev*:*:*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "dynamodb:PutItem",
+                            "dynamodb:GetItem",
+                            "dynamodb:UpdateItem",
+                            "dynamodb:DeleteItem",
+                            "dynamodb:BatchWriteItem",
+                            "dynamodb:Query",
+                            "dynamodb:Scan"
+                          ],
+                          "Resource": [
+                            "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Users",
+                            "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Users/index/username-index",
+                            "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Quizzes",
+                            "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Quizzes/index/by-user",
+                            "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Questions",
+                            "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Leaderboard",
+                            "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Leaderboard/index/score-index"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "Path": "/",
+                "RoleName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "quiz-api",
+                      "dev",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      "lambdaRole"
+                    ]
+                  ]
+                }
+              }
+            },
+            "SignupLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+                  "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+                },
+                "Handler": "src/handlers/auth.signup",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "quiz-api-dev-signup",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "JWT_SECRET": "<REDACTED>",
+                    "USERS_TABLE": "QuizApi-Users",
+                    "QUIZZES_TABLE": "QuizApi-Quizzes",
+                    "QUESTIONS_TABLE": "QuizApi-Questions",
+                    "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                    "LEADERBOARD_SCORE_INDEX": "score-index"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "SignupLogGroup"
+              ]
+            },
+            "LoginLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+                  "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+                },
+                "Handler": "src/handlers/auth.login",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "quiz-api-dev-login",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "JWT_SECRET": "<REDACTED>",
+                    "USERS_TABLE": "QuizApi-Users",
+                    "QUIZZES_TABLE": "QuizApi-Quizzes",
+                    "QUESTIONS_TABLE": "QuizApi-Questions",
+                    "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                    "LEADERBOARD_SCORE_INDEX": "score-index"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "LoginLogGroup"
+              ]
+            },
+            "GetQuizLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+                  "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+                },
+                "Handler": "src/handlers/quiz.getQuiz",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "quiz-api-dev-getQuiz",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "JWT_SECRET": "<REDACTED>",
+                    "USERS_TABLE": "QuizApi-Users",
+                    "QUIZZES_TABLE": "QuizApi-Quizzes",
+                    "QUESTIONS_TABLE": "QuizApi-Questions",
+                    "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                    "LEADERBOARD_SCORE_INDEX": "score-index"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "GetQuizLogGroup"
+              ]
+            },
+            "CreateQuizLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+                  "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+                },
+                "Handler": "src/handlers/quiz.createQuiz",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "quiz-api-dev-createQuiz",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "JWT_SECRET": "<REDACTED>",
+                    "USERS_TABLE": "QuizApi-Users",
+                    "QUIZZES_TABLE": "QuizApi-Quizzes",
+                    "QUESTIONS_TABLE": "QuizApi-Questions",
+                    "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                    "LEADERBOARD_SCORE_INDEX": "score-index"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "CreateQuizLogGroup"
+              ]
+            },
+            "DeleteQuizLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+                  "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+                },
+                "Handler": "src/handlers/quiz.deleteQuiz",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "quiz-api-dev-deleteQuiz",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "JWT_SECRET": "<REDACTED>",
+                    "USERS_TABLE": "QuizApi-Users",
+                    "QUIZZES_TABLE": "QuizApi-Quizzes",
+                    "QUESTIONS_TABLE": "QuizApi-Questions",
+                    "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                    "LEADERBOARD_SCORE_INDEX": "score-index"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "DeleteQuizLogGroup"
+              ]
+            },
+            "AddQuestionLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+                  "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+                },
+                "Handler": "src/handlers/question.addQuestion",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "quiz-api-dev-addQuestion",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "JWT_SECRET": "<REDACTED>",
+                    "USERS_TABLE": "QuizApi-Users",
+                    "QUIZZES_TABLE": "QuizApi-Quizzes",
+                    "QUESTIONS_TABLE": "QuizApi-Questions",
+                    "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                    "LEADERBOARD_SCORE_INDEX": "score-index"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "AddQuestionLogGroup"
+              ]
+            },
+            "RegisterScoreLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+                  "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+                },
+                "Handler": "src/handlers/leaderboard.registerScore",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "quiz-api-dev-registerScore",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "JWT_SECRET": "<REDACTED>",
+                    "USERS_TABLE": "QuizApi-Users",
+                    "QUIZZES_TABLE": "QuizApi-Quizzes",
+                    "QUESTIONS_TABLE": "QuizApi-Questions",
+                    "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                    "LEADERBOARD_SCORE_INDEX": "score-index"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "RegisterScoreLogGroup"
+              ]
+            },
+            "GetLeaderboardLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+                  "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+                },
+                "Handler": "src/handlers/leaderboard.getLeaderboard",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "quiz-api-dev-getLeaderboard",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "JWT_SECRET": "<REDACTED>",
+                    "USERS_TABLE": "QuizApi-Users",
+                    "QUIZZES_TABLE": "QuizApi-Quizzes",
+                    "QUESTIONS_TABLE": "QuizApi-Questions",
+                    "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                    "LEADERBOARD_SCORE_INDEX": "score-index"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "GetLeaderboardLogGroup"
+              ]
+            },
+            "SignupLambdaVersionMaRRQG2a28HAEe9Md6UjeuabrUuazrg67iIwnMdNqw": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "SignupLambdaFunction"
+                },
+                "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+              }
+            },
+            "LoginLambdaVersionaYlH9ZKPEB2LDDdC9tmZW6m3buO34a6LLwbfWiHGQ": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "LoginLambdaFunction"
+                },
+                "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+              }
+            },
+            "GetQuizLambdaVersionWxwR5sDl7oEwoHP4r2AqrVEUhRHSRTcnOfbQhidY": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "GetQuizLambdaFunction"
+                },
+                "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+              }
+            },
+            "CreateQuizLambdaVersion1bDJT5fFkJvkVNyYRwLGNxg7I5NyeCihN19JNGVfTg": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "CreateQuizLambdaFunction"
+                },
+                "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+              }
+            },
+            "DeleteQuizLambdaVersionOtIvtKw8L3N3ofiLJuHcS3ANpBOn3Wbt8KEDStU": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "DeleteQuizLambdaFunction"
+                },
+                "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+              }
+            },
+            "AddQuestionLambdaVersion1gMvN6FfLeohqks0OvNrKjUngHSpI8IV35z6r0dbtg": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "AddQuestionLambdaFunction"
+                },
+                "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+              }
+            },
+            "RegisterScoreLambdaVersionlTPTrL0bxUieH1bnB7fj7GOBPirhSxx2cZfyBmsteeI": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "RegisterScoreLambdaFunction"
+                },
+                "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+              }
+            },
+            "GetLeaderboardLambdaVersionigaiVI2CaM9OLW40ue4bNO0dEg0zlm1wuqcywb4r8": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "GetLeaderboardLambdaFunction"
+                },
+                "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+              }
+            },
+            "ApiGatewayRestApi": {
+              "Type": "AWS::ApiGateway::RestApi",
+              "Properties": {
+                "Name": "dev-quiz-api",
+                "EndpointConfiguration": {
+                  "Types": [
+                    "EDGE"
+                  ]
+                },
+                "Policy": ""
+              }
+            },
+            "ApiGatewayResourceAuth": {
+              "Type": "AWS::ApiGateway::Resource",
+              "Properties": {
+                "ParentId": {
+                  "Fn::GetAtt": [
+                    "ApiGatewayRestApi",
+                    "RootResourceId"
+                  ]
+                },
+                "PathPart": "auth",
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                }
+              }
+            },
+            "ApiGatewayResourceAuthSignup": {
+              "Type": "AWS::ApiGateway::Resource",
+              "Properties": {
+                "ParentId": {
+                  "Ref": "ApiGatewayResourceAuth"
+                },
+                "PathPart": "signup",
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                }
+              }
+            },
+            "ApiGatewayResourceAuthLogin": {
+              "Type": "AWS::ApiGateway::Resource",
+              "Properties": {
+                "ParentId": {
+                  "Ref": "ApiGatewayResourceAuth"
+                },
+                "PathPart": "login",
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                }
+              }
+            },
+            "ApiGatewayResourceQuiz": {
+              "Type": "AWS::ApiGateway::Resource",
+              "Properties": {
+                "ParentId": {
+                  "Fn::GetAtt": [
+                    "ApiGatewayRestApi",
+                    "RootResourceId"
+                  ]
+                },
+                "PathPart": "quiz",
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                }
+              }
+            },
+            "ApiGatewayResourceQuizIdVar": {
+              "Type": "AWS::ApiGateway::Resource",
+              "Properties": {
+                "ParentId": {
+                  "Ref": "ApiGatewayResourceQuiz"
+                },
+                "PathPart": "{id}",
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                }
+              }
+            },
+            "ApiGatewayResourceQuizIdVarQuestions": {
+              "Type": "AWS::ApiGateway::Resource",
+              "Properties": {
+                "ParentId": {
+                  "Ref": "ApiGatewayResourceQuizIdVar"
+                },
+                "PathPart": "questions",
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                }
+              }
+            },
+            "ApiGatewayResourceQuizIdVarScore": {
+              "Type": "AWS::ApiGateway::Resource",
+              "Properties": {
+                "ParentId": {
+                  "Ref": "ApiGatewayResourceQuizIdVar"
+                },
+                "PathPart": "score",
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                }
+              }
+            },
+            "ApiGatewayResourceQuizIdVarLeaderboard": {
+              "Type": "AWS::ApiGateway::Resource",
+              "Properties": {
+                "ParentId": {
+                  "Ref": "ApiGatewayResourceQuizIdVar"
+                },
+                "PathPart": "leaderboard",
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                }
+              }
+            },
+            "ApiGatewayMethodAuthSignupPost": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "HttpMethod": "POST",
+                "RequestParameters": {},
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceAuthSignup"
+                },
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "ApiKeyRequired": "<REDACTED>",
+                "AuthorizationType": "NONE",
+                "Integration": {
+                  "IntegrationHttpMethod": "POST",
+                  "Type": "AWS_PROXY",
+                  "Uri": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":apigateway:",
+                        {
+                          "Ref": "AWS::Region"
+                        },
+                        ":lambda:path/2015-03-31/functions/",
+                        {
+                          "Fn::GetAtt": [
+                            "SignupLambdaFunction",
+                            "Arn"
+                          ]
+                        },
+                        "/invocations"
+                      ]
+                    ]
+                  }
+                },
+                "MethodResponses": []
+              },
+              "DependsOn": [
+                "SignupLambdaPermissionApiGateway"
+              ]
+            },
+            "ApiGatewayMethodAuthLoginPost": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "HttpMethod": "POST",
+                "RequestParameters": {},
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceAuthLogin"
+                },
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "ApiKeyRequired": "<REDACTED>",
+                "AuthorizationType": "NONE",
+                "Integration": {
+                  "IntegrationHttpMethod": "POST",
+                  "Type": "AWS_PROXY",
+                  "Uri": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":apigateway:",
+                        {
+                          "Ref": "AWS::Region"
+                        },
+                        ":lambda:path/2015-03-31/functions/",
+                        {
+                          "Fn::GetAtt": [
+                            "LoginLambdaFunction",
+                            "Arn"
+                          ]
+                        },
+                        "/invocations"
+                      ]
+                    ]
+                  }
+                },
+                "MethodResponses": []
+              },
+              "DependsOn": [
+                "LoginLambdaPermissionApiGateway"
+              ]
+            },
+            "ApiGatewayMethodQuizGet": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "HttpMethod": "GET",
+                "RequestParameters": {},
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceQuiz"
+                },
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "ApiKeyRequired": "<REDACTED>",
+                "AuthorizationType": "NONE",
+                "Integration": {
+                  "IntegrationHttpMethod": "POST",
+                  "Type": "AWS_PROXY",
+                  "Uri": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":apigateway:",
+                        {
+                          "Ref": "AWS::Region"
+                        },
+                        ":lambda:path/2015-03-31/functions/",
+                        {
+                          "Fn::GetAtt": [
+                            "GetQuizLambdaFunction",
+                            "Arn"
+                          ]
+                        },
+                        "/invocations"
+                      ]
+                    ]
+                  }
+                },
+                "MethodResponses": []
+              },
+              "DependsOn": [
+                "GetQuizLambdaPermissionApiGateway"
+              ]
+            },
+            "ApiGatewayMethodQuizPost": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "HttpMethod": "POST",
+                "RequestParameters": {},
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceQuiz"
+                },
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "ApiKeyRequired": "<REDACTED>",
+                "AuthorizationType": "NONE",
+                "Integration": {
+                  "IntegrationHttpMethod": "POST",
+                  "Type": "AWS_PROXY",
+                  "Uri": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":apigateway:",
+                        {
+                          "Ref": "AWS::Region"
+                        },
+                        ":lambda:path/2015-03-31/functions/",
+                        {
+                          "Fn::GetAtt": [
+                            "CreateQuizLambdaFunction",
+                            "Arn"
+                          ]
+                        },
+                        "/invocations"
+                      ]
+                    ]
+                  }
+                },
+                "MethodResponses": []
+              },
+              "DependsOn": [
+                "CreateQuizLambdaPermissionApiGateway"
+              ]
+            },
+            "ApiGatewayMethodQuizIdVarDelete": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "HttpMethod": "DELETE",
+                "RequestParameters": {},
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceQuizIdVar"
+                },
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "ApiKeyRequired": "<REDACTED>",
+                "AuthorizationType": "NONE",
+                "Integration": {
+                  "IntegrationHttpMethod": "POST",
+                  "Type": "AWS_PROXY",
+                  "Uri": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":apigateway:",
+                        {
+                          "Ref": "AWS::Region"
+                        },
+                        ":lambda:path/2015-03-31/functions/",
+                        {
+                          "Fn::GetAtt": [
+                            "DeleteQuizLambdaFunction",
+                            "Arn"
+                          ]
+                        },
+                        "/invocations"
+                      ]
+                    ]
+                  }
+                },
+                "MethodResponses": []
+              },
+              "DependsOn": [
+                "DeleteQuizLambdaPermissionApiGateway"
+              ]
+            },
+            "ApiGatewayMethodQuizIdVarQuestionsPost": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "HttpMethod": "POST",
+                "RequestParameters": {},
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceQuizIdVarQuestions"
+                },
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "ApiKeyRequired": "<REDACTED>",
+                "AuthorizationType": "NONE",
+                "Integration": {
+                  "IntegrationHttpMethod": "POST",
+                  "Type": "AWS_PROXY",
+                  "Uri": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":apigateway:",
+                        {
+                          "Ref": "AWS::Region"
+                        },
+                        ":lambda:path/2015-03-31/functions/",
+                        {
+                          "Fn::GetAtt": [
+                            "AddQuestionLambdaFunction",
+                            "Arn"
+                          ]
+                        },
+                        "/invocations"
+                      ]
+                    ]
+                  }
+                },
+                "MethodResponses": []
+              },
+              "DependsOn": [
+                "AddQuestionLambdaPermissionApiGateway"
+              ]
+            },
+            "ApiGatewayMethodQuizIdVarScorePost": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "HttpMethod": "POST",
+                "RequestParameters": {},
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceQuizIdVarScore"
+                },
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "ApiKeyRequired": "<REDACTED>",
+                "AuthorizationType": "NONE",
+                "Integration": {
+                  "IntegrationHttpMethod": "POST",
+                  "Type": "AWS_PROXY",
+                  "Uri": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":apigateway:",
+                        {
+                          "Ref": "AWS::Region"
+                        },
+                        ":lambda:path/2015-03-31/functions/",
+                        {
+                          "Fn::GetAtt": [
+                            "RegisterScoreLambdaFunction",
+                            "Arn"
+                          ]
+                        },
+                        "/invocations"
+                      ]
+                    ]
+                  }
+                },
+                "MethodResponses": []
+              },
+              "DependsOn": [
+                "RegisterScoreLambdaPermissionApiGateway"
+              ]
+            },
+            "ApiGatewayMethodQuizIdVarLeaderboardGet": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "HttpMethod": "GET",
+                "RequestParameters": {},
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceQuizIdVarLeaderboard"
+                },
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "ApiKeyRequired": "<REDACTED>",
+                "AuthorizationType": "NONE",
+                "Integration": {
+                  "IntegrationHttpMethod": "POST",
+                  "Type": "AWS_PROXY",
+                  "Uri": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":apigateway:",
+                        {
+                          "Ref": "AWS::Region"
+                        },
+                        ":lambda:path/2015-03-31/functions/",
+                        {
+                          "Fn::GetAtt": [
+                            "GetLeaderboardLambdaFunction",
+                            "Arn"
+                          ]
+                        },
+                        "/invocations"
+                      ]
+                    ]
+                  }
+                },
+                "MethodResponses": []
+              },
+              "DependsOn": [
+                "GetLeaderboardLambdaPermissionApiGateway"
+              ]
+            },
+            "ApiGatewayDeployment1759358109849": {
+              "Type": "AWS::ApiGateway::Deployment",
+              "Properties": {
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "StageName": "dev"
+              },
+              "DependsOn": [
+                "ApiGatewayMethodAuthSignupPost",
+                "ApiGatewayMethodAuthLoginPost",
+                "ApiGatewayMethodQuizGet",
+                "ApiGatewayMethodQuizPost",
+                "ApiGatewayMethodQuizIdVarDelete",
+                "ApiGatewayMethodQuizIdVarQuestionsPost",
+                "ApiGatewayMethodQuizIdVarScorePost",
+                "ApiGatewayMethodQuizIdVarLeaderboardGet"
+              ]
+            },
+            "SignupLambdaPermissionApiGateway": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "SignupLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Ref": "ApiGatewayRestApi"
+                      },
+                      "/*/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "LoginLambdaPermissionApiGateway": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "LoginLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Ref": "ApiGatewayRestApi"
+                      },
+                      "/*/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "GetQuizLambdaPermissionApiGateway": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "GetQuizLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Ref": "ApiGatewayRestApi"
+                      },
+                      "/*/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "CreateQuizLambdaPermissionApiGateway": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "CreateQuizLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Ref": "ApiGatewayRestApi"
+                      },
+                      "/*/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "DeleteQuizLambdaPermissionApiGateway": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "DeleteQuizLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Ref": "ApiGatewayRestApi"
+                      },
+                      "/*/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "AddQuestionLambdaPermissionApiGateway": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "AddQuestionLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Ref": "ApiGatewayRestApi"
+                      },
+                      "/*/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "RegisterScoreLambdaPermissionApiGateway": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "RegisterScoreLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Ref": "ApiGatewayRestApi"
+                      },
+                      "/*/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "GetLeaderboardLambdaPermissionApiGateway": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "GetLeaderboardLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Ref": "ApiGatewayRestApi"
+                      },
+                      "/*/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "UsersTable": {
+              "Type": "AWS::DynamoDB::Table",
+              "Properties": {
+                "TableName": "QuizApi-Users",
+                "BillingMode": "PAY_PER_REQUEST",
+                "AttributeDefinitions": [
+                  {
+                    "AttributeName": "userId",
+                    "AttributeType": "S"
+                  },
+                  {
+                    "AttributeName": "username",
+                    "AttributeType": "S"
+                  }
+                ],
+                "KeySchema": [
+                  {
+                    "AttributeName": "userId",
+                    "KeyType": "HASH"
+                  }
+                ],
+                "GlobalSecondaryIndexes": [
+                  {
+                    "IndexName": "username-index",
+                    "KeySchema": [
+                      {
+                        "AttributeName": "username",
+                        "KeyType": "HASH"
+                      }
+                    ],
+                    "Projection": {
+                      "ProjectionType": "ALL"
+                    }
+                  }
+                ]
+              }
+            },
+            "QuizzesTable": {
+              "Type": "AWS::DynamoDB::Table",
+              "Properties": {
+                "TableName": "QuizApi-Quizzes",
+                "BillingMode": "PAY_PER_REQUEST",
+                "AttributeDefinitions": [
+                  {
+                    "AttributeName": "quizId",
+                    "AttributeType": "S"
+                  },
+                  {
+                    "AttributeName": "userId",
+                    "AttributeType": "S"
+                  }
+                ],
+                "KeySchema": [
+                  {
+                    "AttributeName": "quizId",
+                    "KeyType": "HASH"
+                  }
+                ],
+                "GlobalSecondaryIndexes": [
+                  {
+                    "IndexName": "by-user",
+                    "KeySchema": [
+                      {
+                        "AttributeName": "userId",
+                        "KeyType": "HASH"
+                      }
+                    ],
+                    "Projection": {
+                      "ProjectionType": "ALL"
+                    }
+                  }
+                ]
+              }
+            },
+            "QuestionsTable": {
+              "Type": "AWS::DynamoDB::Table",
+              "Properties": {
+                "TableName": "QuizApi-Questions",
+                "BillingMode": "PAY_PER_REQUEST",
+                "AttributeDefinitions": [
+                  {
+                    "AttributeName": "quizId",
+                    "AttributeType": "S"
+                  },
+                  {
+                    "AttributeName": "questionId",
+                    "AttributeType": "S"
+                  }
+                ],
+                "KeySchema": [
+                  {
+                    "AttributeName": "quizId",
+                    "KeyType": "HASH"
+                  },
+                  {
+                    "AttributeName": "questionId",
+                    "KeyType": "RANGE"
+                  }
+                ]
+              }
+            },
+            "LeaderboardTable": {
+              "Type": "AWS::DynamoDB::Table",
+              "Properties": {
+                "TableName": "QuizApi-Leaderboard",
+                "BillingMode": "PAY_PER_REQUEST",
+                "AttributeDefinitions": [
+                  {
+                    "AttributeName": "quizId",
+                    "AttributeType": "S"
+                  },
+                  {
+                    "AttributeName": "userId",
+                    "AttributeType": "S"
+                  },
+                  {
+                    "AttributeName": "score",
+                    "AttributeType": "N"
+                  }
+                ],
+                "KeySchema": [
+                  {
+                    "AttributeName": "quizId",
+                    "KeyType": "HASH"
+                  },
+                  {
+                    "AttributeName": "userId",
+                    "KeyType": "RANGE"
+                  }
+                ],
+                "GlobalSecondaryIndexes": [
+                  {
+                    "IndexName": "score-index",
+                    "KeySchema": [
+                      {
+                        "AttributeName": "quizId",
+                        "KeyType": "HASH"
+                      },
+                      {
+                        "AttributeName": "score",
+                        "KeyType": "RANGE"
+                      }
+                    ],
+                    "Projection": {
+                      "ProjectionType": "ALL"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "Outputs": {
+            "ServerlessDeploymentBucketName": {
+              "Value": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+              "Export": {
+                "Name": "sls-quiz-api-dev-ServerlessDeploymentBucketName"
+              }
+            },
+            "SignupLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "SignupLambdaVersionMaRRQG2a28HAEe9Md6UjeuabrUuazrg67iIwnMdNqw"
+              },
+              "Export": {
+                "Name": "sls-quiz-api-dev-SignupLambdaFunctionQualifiedArn"
+              }
+            },
+            "LoginLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "LoginLambdaVersionaYlH9ZKPEB2LDDdC9tmZW6m3buO34a6LLwbfWiHGQ"
+              },
+              "Export": {
+                "Name": "sls-quiz-api-dev-LoginLambdaFunctionQualifiedArn"
+              }
+            },
+            "GetQuizLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "GetQuizLambdaVersionWxwR5sDl7oEwoHP4r2AqrVEUhRHSRTcnOfbQhidY"
+              },
+              "Export": {
+                "Name": "sls-quiz-api-dev-GetQuizLambdaFunctionQualifiedArn"
+              }
+            },
+            "CreateQuizLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "CreateQuizLambdaVersion1bDJT5fFkJvkVNyYRwLGNxg7I5NyeCihN19JNGVfTg"
+              },
+              "Export": {
+                "Name": "sls-quiz-api-dev-CreateQuizLambdaFunctionQualifiedArn"
+              }
+            },
+            "DeleteQuizLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "DeleteQuizLambdaVersionOtIvtKw8L3N3ofiLJuHcS3ANpBOn3Wbt8KEDStU"
+              },
+              "Export": {
+                "Name": "sls-quiz-api-dev-DeleteQuizLambdaFunctionQualifiedArn"
+              }
+            },
+            "AddQuestionLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "AddQuestionLambdaVersion1gMvN6FfLeohqks0OvNrKjUngHSpI8IV35z6r0dbtg"
+              },
+              "Export": {
+                "Name": "sls-quiz-api-dev-AddQuestionLambdaFunctionQualifiedArn"
+              }
+            },
+            "RegisterScoreLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "RegisterScoreLambdaVersionlTPTrL0bxUieH1bnB7fj7GOBPirhSxx2cZfyBmsteeI"
+              },
+              "Export": {
+                "Name": "sls-quiz-api-dev-RegisterScoreLambdaFunctionQualifiedArn"
+              }
+            },
+            "GetLeaderboardLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "GetLeaderboardLambdaVersionigaiVI2CaM9OLW40ue4bNO0dEg0zlm1wuqcywb4r8"
+              },
+              "Export": {
+                "Name": "sls-quiz-api-dev-GetLeaderboardLambdaFunctionQualifiedArn"
+              }
+            },
+            "ServiceEndpoint": {
+              "Description": "URL of the service endpoint",
+              "Value": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "https://",
+                    {
+                      "Ref": "ApiGatewayRestApi"
+                    },
+                    ".execute-api.",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ".",
+                    {
+                      "Ref": "AWS::URLSuffix"
+                    },
+                    "/dev"
+                  ]
+                ]
+              },
+              "Export": {
+                "Name": "sls-quiz-api-dev-ServiceEndpoint"
+              }
+            }
+          }
+        },
+        "vpc": {}
+      },
+      "plugins": [
+        "serverless-offline"
+      ],
+      "functions": {
+        "signup": {
+          "handler": "src/handlers/auth.signup",
+          "events": [
+            {
+              "http": {
+                "path": "auth/signup",
+                "method": "post",
+                "integration": "AWS_PROXY"
+              }
+            }
+          ],
+          "name": "quiz-api-dev-signup",
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "SignupLambdaVersionMaRRQG2a28HAEe9Md6UjeuabrUuazrg67iIwnMdNqw"
+        },
+        "login": {
+          "handler": "src/handlers/auth.login",
+          "events": [
+            {
+              "http": {
+                "path": "auth/login",
+                "method": "post",
+                "integration": "AWS_PROXY"
+              }
+            }
+          ],
+          "name": "quiz-api-dev-login",
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "LoginLambdaVersionaYlH9ZKPEB2LDDdC9tmZW6m3buO34a6LLwbfWiHGQ"
+        },
+        "getQuiz": {
+          "handler": "src/handlers/quiz.getQuiz",
+          "events": [
+            {
+              "http": {
+                "path": "quiz",
+                "method": "get",
+                "integration": "AWS_PROXY"
+              }
+            }
+          ],
+          "name": "quiz-api-dev-getQuiz",
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "GetQuizLambdaVersionWxwR5sDl7oEwoHP4r2AqrVEUhRHSRTcnOfbQhidY"
+        },
+        "createQuiz": {
+          "handler": "src/handlers/quiz.createQuiz",
+          "events": [
+            {
+              "http": {
+                "path": "quiz",
+                "method": "post",
+                "integration": "AWS_PROXY"
+              }
+            }
+          ],
+          "name": "quiz-api-dev-createQuiz",
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "CreateQuizLambdaVersion1bDJT5fFkJvkVNyYRwLGNxg7I5NyeCihN19JNGVfTg"
+        },
+        "deleteQuiz": {
+          "handler": "src/handlers/quiz.deleteQuiz",
+          "events": [
+            {
+              "http": {
+                "path": "quiz/{id}",
+                "method": "delete",
+                "integration": "AWS_PROXY"
+              }
+            }
+          ],
+          "name": "quiz-api-dev-deleteQuiz",
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "DeleteQuizLambdaVersionOtIvtKw8L3N3ofiLJuHcS3ANpBOn3Wbt8KEDStU"
+        },
+        "addQuestion": {
+          "handler": "src/handlers/question.addQuestion",
+          "events": [
+            {
+              "http": {
+                "path": "quiz/{id}/questions",
+                "method": "post",
+                "integration": "AWS_PROXY"
+              }
+            }
+          ],
+          "name": "quiz-api-dev-addQuestion",
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "AddQuestionLambdaVersion1gMvN6FfLeohqks0OvNrKjUngHSpI8IV35z6r0dbtg"
+        },
+        "registerScore": {
+          "handler": "src/handlers/leaderboard.registerScore",
+          "events": [
+            {
+              "http": {
+                "path": "quiz/{id}/score",
+                "method": "post",
+                "integration": "AWS_PROXY"
+              }
+            }
+          ],
+          "name": "quiz-api-dev-registerScore",
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "RegisterScoreLambdaVersionlTPTrL0bxUieH1bnB7fj7GOBPirhSxx2cZfyBmsteeI"
+        },
+        "getLeaderboard": {
+          "handler": "src/handlers/leaderboard.getLeaderboard",
+          "events": [
+            {
+              "http": {
+                "path": "quiz/{id}/leaderboard",
+                "method": "get",
+                "integration": "AWS_PROXY"
+              }
+            }
+          ],
+          "name": "quiz-api-dev-getLeaderboard",
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "GetLeaderboardLambdaVersionigaiVI2CaM9OLW40ue4bNO0dEg0zlm1wuqcywb4r8"
+        }
+      },
+      "resources": {
+        "Resources": {
+          "UsersTable": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "QuizApi-Users",
+              "BillingMode": "PAY_PER_REQUEST",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "userId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "username",
+                  "AttributeType": "S"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "userId",
+                  "KeyType": "HASH"
+                }
+              ],
+              "GlobalSecondaryIndexes": [
+                {
+                  "IndexName": "username-index",
+                  "KeySchema": [
+                    {
+                      "AttributeName": "username",
+                      "KeyType": "HASH"
+                    }
+                  ],
+                  "Projection": {
+                    "ProjectionType": "ALL"
+                  }
+                }
+              ]
+            }
+          },
+          "QuizzesTable": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "QuizApi-Quizzes",
+              "BillingMode": "PAY_PER_REQUEST",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "quizId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "userId",
+                  "AttributeType": "S"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "quizId",
+                  "KeyType": "HASH"
+                }
+              ],
+              "GlobalSecondaryIndexes": [
+                {
+                  "IndexName": "by-user",
+                  "KeySchema": [
+                    {
+                      "AttributeName": "userId",
+                      "KeyType": "HASH"
+                    }
+                  ],
+                  "Projection": {
+                    "ProjectionType": "ALL"
+                  }
+                }
+              ]
+            }
+          },
+          "QuestionsTable": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "QuizApi-Questions",
+              "BillingMode": "PAY_PER_REQUEST",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "quizId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "questionId",
+                  "AttributeType": "S"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "quizId",
+                  "KeyType": "HASH"
+                },
+                {
+                  "AttributeName": "questionId",
+                  "KeyType": "RANGE"
+                }
+              ]
+            }
+          },
+          "LeaderboardTable": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "QuizApi-Leaderboard",
+              "BillingMode": "PAY_PER_REQUEST",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "quizId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "userId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "score",
+                  "AttributeType": "N"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "quizId",
+                  "KeyType": "HASH"
+                },
+                {
+                  "AttributeName": "userId",
+                  "KeyType": "RANGE"
+                }
+              ],
+              "GlobalSecondaryIndexes": [
+                {
+                  "IndexName": "score-index",
+                  "KeySchema": [
+                    {
+                      "AttributeName": "quizId",
+                      "KeyType": "HASH"
+                    },
+                    {
+                      "AttributeName": "score",
+                      "KeyType": "RANGE"
+                    }
+                  ],
+                  "Projection": {
+                    "ProjectionType": "ALL"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "Outputs": {}
+      }
+    },
+    "provider": {
+      "name": "aws",
+      "runtime": "nodejs18.x",
+      "region": "eu-north-1",
+      "environment": {
+        "JWT_SECRET": "<REDACTED>",
+        "USERS_TABLE": "QuizApi-Users",
+        "QUIZZES_TABLE": "QuizApi-Quizzes",
+        "QUESTIONS_TABLE": "QuizApi-Questions",
+        "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+        "LEADERBOARD_SCORE_INDEX": "score-index"
+      },
+      "iam": {
+        "role": {
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": [
+                "dynamodb:PutItem",
+                "dynamodb:GetItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:Query",
+                "dynamodb:Scan"
+              ],
+              "Resource": [
+                "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Users",
+                "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Users/index/username-index",
+                "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Quizzes",
+                "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Quizzes/index/by-user",
+                "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Questions",
+                "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Leaderboard",
+                "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Leaderboard/index/score-index"
+              ]
+            }
+          ]
+        }
+      },
+      "stage": "dev",
+      "versionFunctions": true,
+      "compiledCloudFormationTemplate": {
+        "AWSTemplateFormatVersion": "2010-09-09",
+        "Description": "The AWS CloudFormation template for this Serverless application",
+        "Resources": {
+          "SignupLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/quiz-api-dev-signup"
+            }
+          },
+          "LoginLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/quiz-api-dev-login"
+            }
+          },
+          "GetQuizLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/quiz-api-dev-getQuiz"
+            }
+          },
+          "CreateQuizLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/quiz-api-dev-createQuiz"
+            }
+          },
+          "DeleteQuizLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/quiz-api-dev-deleteQuiz"
+            }
+          },
+          "AddQuestionLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/quiz-api-dev-addQuestion"
+            }
+          },
+          "RegisterScoreLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/quiz-api-dev-registerScore"
+            }
+          },
+          "GetLeaderboardLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/quiz-api-dev-getLeaderboard"
+            }
+          },
+          "IamRoleLambdaExecution": {
+            "Type": "AWS::IAM::Role",
+            "Properties": {
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": [
+                        "lambda.amazonaws.com"
+                      ]
+                    },
+                    "Action": [
+                      "sts:AssumeRole"
+                    ]
+                  }
+                ]
+              },
+              "Policies": [
+                {
+                  "PolicyName": {
+                    "Fn::Join": [
+                      "-",
+                      [
+                        "quiz-api",
+                        "dev",
+                        "lambda"
+                      ]
+                    ]
+                  },
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:CreateLogStream",
+                          "logs:CreateLogGroup",
+                          "logs:TagResource"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/quiz-api-dev*:*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:PutLogEvents"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/quiz-api-dev*:*:*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "dynamodb:PutItem",
+                          "dynamodb:GetItem",
+                          "dynamodb:UpdateItem",
+                          "dynamodb:DeleteItem",
+                          "dynamodb:BatchWriteItem",
+                          "dynamodb:Query",
+                          "dynamodb:Scan"
+                        ],
+                        "Resource": [
+                          "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Users",
+                          "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Users/index/username-index",
+                          "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Quizzes",
+                          "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Quizzes/index/by-user",
+                          "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Questions",
+                          "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Leaderboard",
+                          "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Leaderboard/index/score-index"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "Path": "/",
+              "RoleName": {
+                "Fn::Join": [
+                  "-",
+                  [
+                    "quiz-api",
+                    "dev",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    "lambdaRole"
+                  ]
+                ]
+              }
+            }
+          },
+          "SignupLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+                "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+              },
+              "Handler": "src/handlers/auth.signup",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "quiz-api-dev-signup",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "JWT_SECRET": "<REDACTED>",
+                  "USERS_TABLE": "QuizApi-Users",
+                  "QUIZZES_TABLE": "QuizApi-Quizzes",
+                  "QUESTIONS_TABLE": "QuizApi-Questions",
+                  "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                  "LEADERBOARD_SCORE_INDEX": "score-index"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "SignupLogGroup"
+            ]
+          },
+          "LoginLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+                "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+              },
+              "Handler": "src/handlers/auth.login",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "quiz-api-dev-login",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "JWT_SECRET": "<REDACTED>",
+                  "USERS_TABLE": "QuizApi-Users",
+                  "QUIZZES_TABLE": "QuizApi-Quizzes",
+                  "QUESTIONS_TABLE": "QuizApi-Questions",
+                  "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                  "LEADERBOARD_SCORE_INDEX": "score-index"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "LoginLogGroup"
+            ]
+          },
+          "GetQuizLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+                "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+              },
+              "Handler": "src/handlers/quiz.getQuiz",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "quiz-api-dev-getQuiz",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "JWT_SECRET": "<REDACTED>",
+                  "USERS_TABLE": "QuizApi-Users",
+                  "QUIZZES_TABLE": "QuizApi-Quizzes",
+                  "QUESTIONS_TABLE": "QuizApi-Questions",
+                  "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                  "LEADERBOARD_SCORE_INDEX": "score-index"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "GetQuizLogGroup"
+            ]
+          },
+          "CreateQuizLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+                "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+              },
+              "Handler": "src/handlers/quiz.createQuiz",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "quiz-api-dev-createQuiz",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "JWT_SECRET": "<REDACTED>",
+                  "USERS_TABLE": "QuizApi-Users",
+                  "QUIZZES_TABLE": "QuizApi-Quizzes",
+                  "QUESTIONS_TABLE": "QuizApi-Questions",
+                  "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                  "LEADERBOARD_SCORE_INDEX": "score-index"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "CreateQuizLogGroup"
+            ]
+          },
+          "DeleteQuizLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+                "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+              },
+              "Handler": "src/handlers/quiz.deleteQuiz",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "quiz-api-dev-deleteQuiz",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "JWT_SECRET": "<REDACTED>",
+                  "USERS_TABLE": "QuizApi-Users",
+                  "QUIZZES_TABLE": "QuizApi-Quizzes",
+                  "QUESTIONS_TABLE": "QuizApi-Questions",
+                  "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                  "LEADERBOARD_SCORE_INDEX": "score-index"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "DeleteQuizLogGroup"
+            ]
+          },
+          "AddQuestionLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+                "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+              },
+              "Handler": "src/handlers/question.addQuestion",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "quiz-api-dev-addQuestion",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "JWT_SECRET": "<REDACTED>",
+                  "USERS_TABLE": "QuizApi-Users",
+                  "QUIZZES_TABLE": "QuizApi-Quizzes",
+                  "QUESTIONS_TABLE": "QuizApi-Questions",
+                  "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                  "LEADERBOARD_SCORE_INDEX": "score-index"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "AddQuestionLogGroup"
+            ]
+          },
+          "RegisterScoreLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+                "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+              },
+              "Handler": "src/handlers/leaderboard.registerScore",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "quiz-api-dev-registerScore",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "JWT_SECRET": "<REDACTED>",
+                  "USERS_TABLE": "QuizApi-Users",
+                  "QUIZZES_TABLE": "QuizApi-Quizzes",
+                  "QUESTIONS_TABLE": "QuizApi-Questions",
+                  "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                  "LEADERBOARD_SCORE_INDEX": "score-index"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "RegisterScoreLogGroup"
+            ]
+          },
+          "GetLeaderboardLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+                "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+              },
+              "Handler": "src/handlers/leaderboard.getLeaderboard",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "quiz-api-dev-getLeaderboard",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "JWT_SECRET": "<REDACTED>",
+                  "USERS_TABLE": "QuizApi-Users",
+                  "QUIZZES_TABLE": "QuizApi-Quizzes",
+                  "QUESTIONS_TABLE": "QuizApi-Questions",
+                  "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                  "LEADERBOARD_SCORE_INDEX": "score-index"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "GetLeaderboardLogGroup"
+            ]
+          },
+          "SignupLambdaVersionMaRRQG2a28HAEe9Md6UjeuabrUuazrg67iIwnMdNqw": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "SignupLambdaFunction"
+              },
+              "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+            }
+          },
+          "LoginLambdaVersionaYlH9ZKPEB2LDDdC9tmZW6m3buO34a6LLwbfWiHGQ": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "LoginLambdaFunction"
+              },
+              "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+            }
+          },
+          "GetQuizLambdaVersionWxwR5sDl7oEwoHP4r2AqrVEUhRHSRTcnOfbQhidY": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "GetQuizLambdaFunction"
+              },
+              "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+            }
+          },
+          "CreateQuizLambdaVersion1bDJT5fFkJvkVNyYRwLGNxg7I5NyeCihN19JNGVfTg": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "CreateQuizLambdaFunction"
+              },
+              "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+            }
+          },
+          "DeleteQuizLambdaVersionOtIvtKw8L3N3ofiLJuHcS3ANpBOn3Wbt8KEDStU": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "DeleteQuizLambdaFunction"
+              },
+              "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+            }
+          },
+          "AddQuestionLambdaVersion1gMvN6FfLeohqks0OvNrKjUngHSpI8IV35z6r0dbtg": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "AddQuestionLambdaFunction"
+              },
+              "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+            }
+          },
+          "RegisterScoreLambdaVersionlTPTrL0bxUieH1bnB7fj7GOBPirhSxx2cZfyBmsteeI": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "RegisterScoreLambdaFunction"
+              },
+              "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+            }
+          },
+          "GetLeaderboardLambdaVersionigaiVI2CaM9OLW40ue4bNO0dEg0zlm1wuqcywb4r8": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "GetLeaderboardLambdaFunction"
+              },
+              "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+            }
+          },
+          "ApiGatewayRestApi": {
+            "Type": "AWS::ApiGateway::RestApi",
+            "Properties": {
+              "Name": "dev-quiz-api",
+              "EndpointConfiguration": {
+                "Types": [
+                  "EDGE"
+                ]
+              },
+              "Policy": ""
+            }
+          },
+          "ApiGatewayResourceAuth": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Fn::GetAtt": [
+                  "ApiGatewayRestApi",
+                  "RootResourceId"
+                ]
+              },
+              "PathPart": "auth",
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              }
+            }
+          },
+          "ApiGatewayResourceAuthSignup": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Ref": "ApiGatewayResourceAuth"
+              },
+              "PathPart": "signup",
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              }
+            }
+          },
+          "ApiGatewayResourceAuthLogin": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Ref": "ApiGatewayResourceAuth"
+              },
+              "PathPart": "login",
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              }
+            }
+          },
+          "ApiGatewayResourceQuiz": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Fn::GetAtt": [
+                  "ApiGatewayRestApi",
+                  "RootResourceId"
+                ]
+              },
+              "PathPart": "quiz",
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              }
+            }
+          },
+          "ApiGatewayResourceQuizIdVar": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Ref": "ApiGatewayResourceQuiz"
+              },
+              "PathPart": "{id}",
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              }
+            }
+          },
+          "ApiGatewayResourceQuizIdVarQuestions": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Ref": "ApiGatewayResourceQuizIdVar"
+              },
+              "PathPart": "questions",
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              }
+            }
+          },
+          "ApiGatewayResourceQuizIdVarScore": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Ref": "ApiGatewayResourceQuizIdVar"
+              },
+              "PathPart": "score",
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              }
+            }
+          },
+          "ApiGatewayResourceQuizIdVarLeaderboard": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Ref": "ApiGatewayResourceQuizIdVar"
+              },
+              "PathPart": "leaderboard",
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              }
+            }
+          },
+          "ApiGatewayMethodAuthSignupPost": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "HttpMethod": "POST",
+              "RequestParameters": {},
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceAuthSignup"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ApiKeyRequired": "<REDACTED>",
+              "AuthorizationType": "NONE",
+              "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+                "Uri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "SignupLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              },
+              "MethodResponses": []
+            },
+            "DependsOn": [
+              "SignupLambdaPermissionApiGateway"
+            ]
+          },
+          "ApiGatewayMethodAuthLoginPost": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "HttpMethod": "POST",
+              "RequestParameters": {},
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceAuthLogin"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ApiKeyRequired": "<REDACTED>",
+              "AuthorizationType": "NONE",
+              "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+                "Uri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "LoginLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              },
+              "MethodResponses": []
+            },
+            "DependsOn": [
+              "LoginLambdaPermissionApiGateway"
+            ]
+          },
+          "ApiGatewayMethodQuizGet": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "HttpMethod": "GET",
+              "RequestParameters": {},
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceQuiz"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ApiKeyRequired": "<REDACTED>",
+              "AuthorizationType": "NONE",
+              "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+                "Uri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "GetQuizLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              },
+              "MethodResponses": []
+            },
+            "DependsOn": [
+              "GetQuizLambdaPermissionApiGateway"
+            ]
+          },
+          "ApiGatewayMethodQuizPost": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "HttpMethod": "POST",
+              "RequestParameters": {},
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceQuiz"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ApiKeyRequired": "<REDACTED>",
+              "AuthorizationType": "NONE",
+              "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+                "Uri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "CreateQuizLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              },
+              "MethodResponses": []
+            },
+            "DependsOn": [
+              "CreateQuizLambdaPermissionApiGateway"
+            ]
+          },
+          "ApiGatewayMethodQuizIdVarDelete": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "HttpMethod": "DELETE",
+              "RequestParameters": {},
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceQuizIdVar"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ApiKeyRequired": "<REDACTED>",
+              "AuthorizationType": "NONE",
+              "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+                "Uri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "DeleteQuizLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              },
+              "MethodResponses": []
+            },
+            "DependsOn": [
+              "DeleteQuizLambdaPermissionApiGateway"
+            ]
+          },
+          "ApiGatewayMethodQuizIdVarQuestionsPost": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "HttpMethod": "POST",
+              "RequestParameters": {},
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceQuizIdVarQuestions"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ApiKeyRequired": "<REDACTED>",
+              "AuthorizationType": "NONE",
+              "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+                "Uri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "AddQuestionLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              },
+              "MethodResponses": []
+            },
+            "DependsOn": [
+              "AddQuestionLambdaPermissionApiGateway"
+            ]
+          },
+          "ApiGatewayMethodQuizIdVarScorePost": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "HttpMethod": "POST",
+              "RequestParameters": {},
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceQuizIdVarScore"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ApiKeyRequired": "<REDACTED>",
+              "AuthorizationType": "NONE",
+              "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+                "Uri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "RegisterScoreLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              },
+              "MethodResponses": []
+            },
+            "DependsOn": [
+              "RegisterScoreLambdaPermissionApiGateway"
+            ]
+          },
+          "ApiGatewayMethodQuizIdVarLeaderboardGet": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "HttpMethod": "GET",
+              "RequestParameters": {},
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceQuizIdVarLeaderboard"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ApiKeyRequired": "<REDACTED>",
+              "AuthorizationType": "NONE",
+              "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+                "Uri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "GetLeaderboardLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              },
+              "MethodResponses": []
+            },
+            "DependsOn": [
+              "GetLeaderboardLambdaPermissionApiGateway"
+            ]
+          },
+          "ApiGatewayDeployment1759358109849": {
+            "Type": "AWS::ApiGateway::Deployment",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "StageName": "dev"
+            },
+            "DependsOn": [
+              "ApiGatewayMethodAuthSignupPost",
+              "ApiGatewayMethodAuthLoginPost",
+              "ApiGatewayMethodQuizGet",
+              "ApiGatewayMethodQuizPost",
+              "ApiGatewayMethodQuizIdVarDelete",
+              "ApiGatewayMethodQuizIdVarQuestionsPost",
+              "ApiGatewayMethodQuizIdVarScorePost",
+              "ApiGatewayMethodQuizIdVarLeaderboardGet"
+            ]
+          },
+          "SignupLambdaPermissionApiGateway": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "SignupLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "ApiGatewayRestApi"
+                    },
+                    "/*/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "LoginLambdaPermissionApiGateway": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "LoginLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "ApiGatewayRestApi"
+                    },
+                    "/*/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "GetQuizLambdaPermissionApiGateway": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "GetQuizLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "ApiGatewayRestApi"
+                    },
+                    "/*/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "CreateQuizLambdaPermissionApiGateway": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "CreateQuizLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "ApiGatewayRestApi"
+                    },
+                    "/*/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "DeleteQuizLambdaPermissionApiGateway": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "DeleteQuizLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "ApiGatewayRestApi"
+                    },
+                    "/*/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "AddQuestionLambdaPermissionApiGateway": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "AddQuestionLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "ApiGatewayRestApi"
+                    },
+                    "/*/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "RegisterScoreLambdaPermissionApiGateway": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "RegisterScoreLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "ApiGatewayRestApi"
+                    },
+                    "/*/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "GetLeaderboardLambdaPermissionApiGateway": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "GetLeaderboardLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "ApiGatewayRestApi"
+                    },
+                    "/*/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "UsersTable": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "QuizApi-Users",
+              "BillingMode": "PAY_PER_REQUEST",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "userId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "username",
+                  "AttributeType": "S"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "userId",
+                  "KeyType": "HASH"
+                }
+              ],
+              "GlobalSecondaryIndexes": [
+                {
+                  "IndexName": "username-index",
+                  "KeySchema": [
+                    {
+                      "AttributeName": "username",
+                      "KeyType": "HASH"
+                    }
+                  ],
+                  "Projection": {
+                    "ProjectionType": "ALL"
+                  }
+                }
+              ]
+            }
+          },
+          "QuizzesTable": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "QuizApi-Quizzes",
+              "BillingMode": "PAY_PER_REQUEST",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "quizId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "userId",
+                  "AttributeType": "S"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "quizId",
+                  "KeyType": "HASH"
+                }
+              ],
+              "GlobalSecondaryIndexes": [
+                {
+                  "IndexName": "by-user",
+                  "KeySchema": [
+                    {
+                      "AttributeName": "userId",
+                      "KeyType": "HASH"
+                    }
+                  ],
+                  "Projection": {
+                    "ProjectionType": "ALL"
+                  }
+                }
+              ]
+            }
+          },
+          "QuestionsTable": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "QuizApi-Questions",
+              "BillingMode": "PAY_PER_REQUEST",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "quizId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "questionId",
+                  "AttributeType": "S"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "quizId",
+                  "KeyType": "HASH"
+                },
+                {
+                  "AttributeName": "questionId",
+                  "KeyType": "RANGE"
+                }
+              ]
+            }
+          },
+          "LeaderboardTable": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "QuizApi-Leaderboard",
+              "BillingMode": "PAY_PER_REQUEST",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "quizId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "userId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "score",
+                  "AttributeType": "N"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "quizId",
+                  "KeyType": "HASH"
+                },
+                {
+                  "AttributeName": "userId",
+                  "KeyType": "RANGE"
+                }
+              ],
+              "GlobalSecondaryIndexes": [
+                {
+                  "IndexName": "score-index",
+                  "KeySchema": [
+                    {
+                      "AttributeName": "quizId",
+                      "KeyType": "HASH"
+                    },
+                    {
+                      "AttributeName": "score",
+                      "KeyType": "RANGE"
+                    }
+                  ],
+                  "Projection": {
+                    "ProjectionType": "ALL"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "Outputs": {
+          "ServerlessDeploymentBucketName": {
+            "Value": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+            "Export": {
+              "Name": "sls-quiz-api-dev-ServerlessDeploymentBucketName"
+            }
+          },
+          "SignupLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "SignupLambdaVersionMaRRQG2a28HAEe9Md6UjeuabrUuazrg67iIwnMdNqw"
+            },
+            "Export": {
+              "Name": "sls-quiz-api-dev-SignupLambdaFunctionQualifiedArn"
+            }
+          },
+          "LoginLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "LoginLambdaVersionaYlH9ZKPEB2LDDdC9tmZW6m3buO34a6LLwbfWiHGQ"
+            },
+            "Export": {
+              "Name": "sls-quiz-api-dev-LoginLambdaFunctionQualifiedArn"
+            }
+          },
+          "GetQuizLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "GetQuizLambdaVersionWxwR5sDl7oEwoHP4r2AqrVEUhRHSRTcnOfbQhidY"
+            },
+            "Export": {
+              "Name": "sls-quiz-api-dev-GetQuizLambdaFunctionQualifiedArn"
+            }
+          },
+          "CreateQuizLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "CreateQuizLambdaVersion1bDJT5fFkJvkVNyYRwLGNxg7I5NyeCihN19JNGVfTg"
+            },
+            "Export": {
+              "Name": "sls-quiz-api-dev-CreateQuizLambdaFunctionQualifiedArn"
+            }
+          },
+          "DeleteQuizLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "DeleteQuizLambdaVersionOtIvtKw8L3N3ofiLJuHcS3ANpBOn3Wbt8KEDStU"
+            },
+            "Export": {
+              "Name": "sls-quiz-api-dev-DeleteQuizLambdaFunctionQualifiedArn"
+            }
+          },
+          "AddQuestionLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "AddQuestionLambdaVersion1gMvN6FfLeohqks0OvNrKjUngHSpI8IV35z6r0dbtg"
+            },
+            "Export": {
+              "Name": "sls-quiz-api-dev-AddQuestionLambdaFunctionQualifiedArn"
+            }
+          },
+          "RegisterScoreLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "RegisterScoreLambdaVersionlTPTrL0bxUieH1bnB7fj7GOBPirhSxx2cZfyBmsteeI"
+            },
+            "Export": {
+              "Name": "sls-quiz-api-dev-RegisterScoreLambdaFunctionQualifiedArn"
+            }
+          },
+          "GetLeaderboardLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "GetLeaderboardLambdaVersionigaiVI2CaM9OLW40ue4bNO0dEg0zlm1wuqcywb4r8"
+            },
+            "Export": {
+              "Name": "sls-quiz-api-dev-GetLeaderboardLambdaFunctionQualifiedArn"
+            }
+          },
+          "ServiceEndpoint": {
+            "Description": "URL of the service endpoint",
+            "Value": {
+              "Fn::Join": [
+                "",
+                [
+                  "https://",
+                  {
+                    "Ref": "ApiGatewayRestApi"
+                  },
+                  ".execute-api.",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ".",
+                  {
+                    "Ref": "AWS::URLSuffix"
+                  },
+                  "/dev"
+                ]
+              ]
+            },
+            "Export": {
+              "Name": "sls-quiz-api-dev-ServiceEndpoint"
+            }
+          }
+        }
+      },
+      "vpc": {}
+    },
+    "dashboard": {
+      "isEnabledForService": false,
+      "requiredAuthentication": false,
+      "orgFeaturesInUse": null,
+      "orgObservabilityIntegrations": null,
+      "serviceAppId": null,
+      "serviceProvider": null,
+      "instanceParameters": null
+    },
+    "serviceRawFile": "service: quiz-api\r\nframeworkVersion: \"4\"\r\n\r\nprovider:\r\n  name: aws\r\n  runtime: nodejs18.x\r\n  region: eu-north-1\r\n  environment:\r\n    JWT_SECRET: ${env:JWT_SECRET, \"dev-secret\"}\r\n    USERS_TABLE: ${env:USERS_TABLE, \"QuizApi-Users\"}\r\n    QUIZZES_TABLE: ${env:QUIZZES_TABLE, \"QuizApi-Quizzes\"}\r\n    QUESTIONS_TABLE: ${env:QUESTIONS_TABLE, \"QuizApi-Questions\"}\r\n    LEADERBOARD_TABLE: ${env:LEADERBOARD_TABLE, \"QuizApi-Leaderboard\"}\r\n    LEADERBOARD_SCORE_INDEX: \"score-index\"\r\n  iam:\r\n    role:\r\n      statements:\r\n        - Effect: Allow\r\n          Action:\r\n            - dynamodb:PutItem\r\n            - dynamodb:GetItem\r\n            - dynamodb:UpdateItem\r\n            - dynamodb:DeleteItem\r\n            - dynamodb:BatchWriteItem\r\n            - dynamodb:Query\r\n            - dynamodb:Scan\r\n          Resource:\r\n            - arn:aws:dynamodb:${self:provider.region}:*:table/${env:USERS_TABLE, \"QuizApi-Users\"}\r\n            - arn:aws:dynamodb:${self:provider.region}:*:table/${env:USERS_TABLE, \"QuizApi-Users\"}/index/username-index   # 👈 add this\r\n            - arn:aws:dynamodb:${self:provider.region}:*:table/${env:QUIZZES_TABLE, \"QuizApi-Quizzes\"}\r\n            - arn:aws:dynamodb:${self:provider.region}:*:table/${env:QUIZZES_TABLE, \"QuizApi-Quizzes\"}/index/by-user\r\n            - arn:aws:dynamodb:${self:provider.region}:*:table/${env:QUESTIONS_TABLE, \"QuizApi-Questions\"}\r\n            - arn:aws:dynamodb:${self:provider.region}:*:table/${env:LEADERBOARD_TABLE, \"QuizApi-Leaderboard\"}\r\n            - arn:aws:dynamodb:${self:provider.region}:*:table/${env:LEADERBOARD_TABLE, \"QuizApi-Leaderboard\"}/index/score-index\r\n\r\n\r\nplugins:\r\n  - serverless-offline\r\n\r\nfunctions:\r\n  signup:\r\n    handler: src/handlers/auth.signup\r\n    events:\r\n      - http:\r\n          path: auth/signup\r\n          method: post\r\n  login:\r\n    handler: src/handlers/auth.login\r\n    events:\r\n      - http:\r\n          path: auth/login\r\n          method: post\r\n\r\n  getQuiz:\r\n    handler: src/handlers/quiz.getQuiz\r\n    events:\r\n      - http:\r\n          path: quiz\r\n          method: get\r\n\r\n  createQuiz:\r\n    handler: src/handlers/quiz.createQuiz\r\n    events:\r\n      - http:\r\n          path: quiz\r\n          method: post\r\n\r\n  deleteQuiz:\r\n    handler: src/handlers/quiz.deleteQuiz\r\n    events:\r\n      - http:\r\n          path: quiz/{id}\r\n          method: delete\r\n\r\n  addQuestion:\r\n    handler: src/handlers/question.addQuestion\r\n    events:\r\n      - http:\r\n          path: quiz/{id}/questions\r\n          method: post\r\n\r\n  registerScore:\r\n    handler: src/handlers/leaderboard.registerScore\r\n    events:\r\n      - http:\r\n          path: quiz/{id}/score\r\n          method: post\r\n\r\n  getLeaderboard:\r\n    handler: src/handlers/leaderboard.getLeaderboard\r\n    events:\r\n      - http:\r\n          path: quiz/{id}/leaderboard\r\n          method: get\r\n\r\nresources:\r\n  Resources:\r\n    UsersTable:\r\n      Type: AWS::DynamoDB::Table\r\n      Properties:\r\n        TableName: ${env:USERS_TABLE, \"QuizApi-Users\"}\r\n        BillingMode: PAY_PER_REQUEST\r\n        AttributeDefinitions:\r\n          - AttributeName: userId\r\n            AttributeType: S\r\n          - AttributeName: username\r\n            AttributeType: S\r\n        KeySchema:\r\n          - AttributeName: userId\r\n            KeyType: HASH\r\n        GlobalSecondaryIndexes:\r\n          - IndexName: username-index\r\n            KeySchema:\r\n              - AttributeName: username\r\n                KeyType: HASH\r\n            Projection:\r\n              ProjectionType: ALL\r\n\r\n    QuizzesTable:\r\n      Type: AWS::DynamoDB::Table\r\n      Properties:\r\n        TableName: ${env:QUIZZES_TABLE, \"QuizApi-Quizzes\"}\r\n        BillingMode: PAY_PER_REQUEST\r\n        AttributeDefinitions:\r\n          - AttributeName: quizId\r\n            AttributeType: S\r\n          - AttributeName: userId\r\n            AttributeType: S\r\n        KeySchema:\r\n          - AttributeName: quizId\r\n            KeyType: HASH\r\n        GlobalSecondaryIndexes:\r\n          - IndexName: by-user\r\n            KeySchema:\r\n              - AttributeName: userId\r\n                KeyType: HASH\r\n            Projection:\r\n              ProjectionType: ALL\r\n\r\n    QuestionsTable:\r\n      Type: AWS::DynamoDB::Table\r\n      Properties:\r\n        TableName: ${env:QUESTIONS_TABLE, \"QuizApi-Questions\"}\r\n        BillingMode: PAY_PER_REQUEST\r\n        AttributeDefinitions:\r\n          - AttributeName: quizId\r\n            AttributeType: S\r\n          - AttributeName: questionId\r\n            AttributeType: S\r\n        KeySchema:\r\n          - AttributeName: quizId\r\n            KeyType: HASH\r\n          - AttributeName: questionId\r\n            KeyType: RANGE\r\n\r\n    LeaderboardTable:\r\n      Type: AWS::DynamoDB::Table\r\n      Properties:\r\n        TableName: ${env:LEADERBOARD_TABLE, \"QuizApi-Leaderboard\"}\r\n        BillingMode: PAY_PER_REQUEST\r\n        AttributeDefinitions:\r\n          - AttributeName: quizId\r\n            AttributeType: S\r\n          - AttributeName: userId\r\n            AttributeType: S\r\n          - AttributeName: score\r\n            AttributeType: N\r\n        KeySchema:\r\n          - AttributeName: quizId\r\n            KeyType: HASH\r\n          - AttributeName: userId\r\n            KeyType: RANGE\r\n        GlobalSecondaryIndexes:\r\n          - IndexName: score-index\r\n            KeySchema:\r\n              - AttributeName: quizId\r\n                KeyType: HASH\r\n              - AttributeName: score\r\n                KeyType: RANGE\r\n            Projection:\r\n              ProjectionType: ALL\r\n",
+    "command": [
+      "deploy"
+    ],
+    "options": {},
+    "orgId": "74644363-d193-40cd-8c16-c1013e966316",
+    "orgName": "ginograciapersonal",
+    "userId": "XDHgCLdfmzFqg1ssz9",
+    "userName": "ginograciapersonal",
+    "serviceProviderAwsAccountId": "010255283518",
+    "serviceProviderAwsCfStackName": "quiz-api-dev",
+    "serviceProviderAwsCfStackId": "arn:aws:cloudformation:eu-north-1:010255283518:stack/quiz-api-dev/96afc880-9ee4-11f0-a306-0a1073d930db",
+    "serviceProviderAwsCfStackCreated": "2025-10-01T16:35:06.745Z",
+    "serviceProviderAwsCfStackUpdated": "2025-10-01T22:25:11.294Z",
+    "serviceProviderAwsCfStackStatus": "UPDATE_COMPLETE",
+    "serviceProviderAwsCfStackOutputs": [
+      {
+        "OutputKey": "DeleteQuizLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:eu-north-1:010255283518:function:quiz-api-dev-deleteQuiz:6",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-quiz-api-dev-DeleteQuizLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "CreateQuizLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:eu-north-1:010255283518:function:quiz-api-dev-createQuiz:6",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-quiz-api-dev-CreateQuizLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "SignupLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:eu-north-1:010255283518:function:quiz-api-dev-signup:6",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-quiz-api-dev-SignupLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "GetLeaderboardLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:eu-north-1:010255283518:function:quiz-api-dev-getLeaderboard:6",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-quiz-api-dev-GetLeaderboardLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "AddQuestionLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:eu-north-1:010255283518:function:quiz-api-dev-addQuestion:6",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-quiz-api-dev-AddQuestionLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "RegisterScoreLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:eu-north-1:010255283518:function:quiz-api-dev-registerScore:6",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-quiz-api-dev-RegisterScoreLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "LoginLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:eu-north-1:010255283518:function:quiz-api-dev-login:6",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-quiz-api-dev-LoginLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "ServiceEndpoint",
+        "OutputValue": "https://e89h2m8isg.execute-api.eu-north-1.amazonaws.com/dev",
+        "Description": "URL of the service endpoint",
+        "ExportName": "sls-quiz-api-dev-ServiceEndpoint"
+      },
+      {
+        "OutputKey": "ServerlessDeploymentBucketName",
+        "OutputValue": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+        "ExportName": "sls-quiz-api-dev-ServerlessDeploymentBucketName"
+      },
+      {
+        "OutputKey": "GetQuizLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:eu-north-1:010255283518:function:quiz-api-dev-getQuiz:6",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-quiz-api-dev-GetQuizLambdaFunctionQualifiedArn"
+      }
+    ],
+    "compiledCloudFormationTemplate": {
+      "AWSTemplateFormatVersion": "2010-09-09",
+      "Description": "The AWS CloudFormation template for this Serverless application",
+      "Resources": {
+        "SignupLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/quiz-api-dev-signup"
+          }
+        },
+        "LoginLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/quiz-api-dev-login"
+          }
+        },
+        "GetQuizLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/quiz-api-dev-getQuiz"
+          }
+        },
+        "CreateQuizLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/quiz-api-dev-createQuiz"
+          }
+        },
+        "DeleteQuizLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/quiz-api-dev-deleteQuiz"
+          }
+        },
+        "AddQuestionLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/quiz-api-dev-addQuestion"
+          }
+        },
+        "RegisterScoreLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/quiz-api-dev-registerScore"
+          }
+        },
+        "GetLeaderboardLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/quiz-api-dev-getLeaderboard"
+          }
+        },
+        "IamRoleLambdaExecution": {
+          "Type": "AWS::IAM::Role",
+          "Properties": {
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": [
+                      "lambda.amazonaws.com"
+                    ]
+                  },
+                  "Action": [
+                    "sts:AssumeRole"
+                  ]
+                }
+              ]
+            },
+            "Policies": [
+              {
+                "PolicyName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "quiz-api",
+                      "dev",
+                      "lambda"
+                    ]
+                  ]
+                },
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:CreateLogStream",
+                        "logs:CreateLogGroup",
+                        "logs:TagResource"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/quiz-api-dev*:*"
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:PutLogEvents"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/quiz-api-dev*:*:*"
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "dynamodb:PutItem",
+                        "dynamodb:GetItem",
+                        "dynamodb:UpdateItem",
+                        "dynamodb:DeleteItem",
+                        "dynamodb:BatchWriteItem",
+                        "dynamodb:Query",
+                        "dynamodb:Scan"
+                      ],
+                      "Resource": [
+                        "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Users",
+                        "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Users/index/username-index",
+                        "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Quizzes",
+                        "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Quizzes/index/by-user",
+                        "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Questions",
+                        "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Leaderboard",
+                        "arn:aws:dynamodb:eu-north-1:*:table/QuizApi-Leaderboard/index/score-index"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "Path": "/",
+            "RoleName": {
+              "Fn::Join": [
+                "-",
+                [
+                  "quiz-api",
+                  "dev",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  "lambdaRole"
+                ]
+              ]
+            }
+          }
+        },
+        "SignupLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+              "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+            },
+            "Handler": "src/handlers/auth.signup",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "quiz-api-dev-signup",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "JWT_SECRET": "<REDACTED>",
+                "USERS_TABLE": "QuizApi-Users",
+                "QUIZZES_TABLE": "QuizApi-Quizzes",
+                "QUESTIONS_TABLE": "QuizApi-Questions",
+                "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                "LEADERBOARD_SCORE_INDEX": "score-index"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "SignupLogGroup"
+          ]
+        },
+        "LoginLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+              "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+            },
+            "Handler": "src/handlers/auth.login",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "quiz-api-dev-login",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "JWT_SECRET": "<REDACTED>",
+                "USERS_TABLE": "QuizApi-Users",
+                "QUIZZES_TABLE": "QuizApi-Quizzes",
+                "QUESTIONS_TABLE": "QuizApi-Questions",
+                "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                "LEADERBOARD_SCORE_INDEX": "score-index"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "LoginLogGroup"
+          ]
+        },
+        "GetQuizLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+              "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+            },
+            "Handler": "src/handlers/quiz.getQuiz",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "quiz-api-dev-getQuiz",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "JWT_SECRET": "<REDACTED>",
+                "USERS_TABLE": "QuizApi-Users",
+                "QUIZZES_TABLE": "QuizApi-Quizzes",
+                "QUESTIONS_TABLE": "QuizApi-Questions",
+                "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                "LEADERBOARD_SCORE_INDEX": "score-index"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "GetQuizLogGroup"
+          ]
+        },
+        "CreateQuizLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+              "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+            },
+            "Handler": "src/handlers/quiz.createQuiz",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "quiz-api-dev-createQuiz",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "JWT_SECRET": "<REDACTED>",
+                "USERS_TABLE": "QuizApi-Users",
+                "QUIZZES_TABLE": "QuizApi-Quizzes",
+                "QUESTIONS_TABLE": "QuizApi-Questions",
+                "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                "LEADERBOARD_SCORE_INDEX": "score-index"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "CreateQuizLogGroup"
+          ]
+        },
+        "DeleteQuizLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+              "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+            },
+            "Handler": "src/handlers/quiz.deleteQuiz",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "quiz-api-dev-deleteQuiz",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "JWT_SECRET": "<REDACTED>",
+                "USERS_TABLE": "QuizApi-Users",
+                "QUIZZES_TABLE": "QuizApi-Quizzes",
+                "QUESTIONS_TABLE": "QuizApi-Questions",
+                "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                "LEADERBOARD_SCORE_INDEX": "score-index"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "DeleteQuizLogGroup"
+          ]
+        },
+        "AddQuestionLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+              "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+            },
+            "Handler": "src/handlers/question.addQuestion",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "quiz-api-dev-addQuestion",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "JWT_SECRET": "<REDACTED>",
+                "USERS_TABLE": "QuizApi-Users",
+                "QUIZZES_TABLE": "QuizApi-Quizzes",
+                "QUESTIONS_TABLE": "QuizApi-Questions",
+                "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                "LEADERBOARD_SCORE_INDEX": "score-index"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "AddQuestionLogGroup"
+          ]
+        },
+        "RegisterScoreLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+              "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+            },
+            "Handler": "src/handlers/leaderboard.registerScore",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "quiz-api-dev-registerScore",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "JWT_SECRET": "<REDACTED>",
+                "USERS_TABLE": "QuizApi-Users",
+                "QUIZZES_TABLE": "QuizApi-Quizzes",
+                "QUESTIONS_TABLE": "QuizApi-Questions",
+                "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                "LEADERBOARD_SCORE_INDEX": "score-index"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "RegisterScoreLogGroup"
+          ]
+        },
+        "GetLeaderboardLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+              "S3Key": "serverless/quiz-api/dev/1759358115475-2025-10-01T22:35:15.475Z/quiz-api.zip"
+            },
+            "Handler": "src/handlers/leaderboard.getLeaderboard",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "quiz-api-dev-getLeaderboard",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "JWT_SECRET": "<REDACTED>",
+                "USERS_TABLE": "QuizApi-Users",
+                "QUIZZES_TABLE": "QuizApi-Quizzes",
+                "QUESTIONS_TABLE": "QuizApi-Questions",
+                "LEADERBOARD_TABLE": "QuizApi-Leaderboard",
+                "LEADERBOARD_SCORE_INDEX": "score-index"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "GetLeaderboardLogGroup"
+          ]
+        },
+        "SignupLambdaVersionMaRRQG2a28HAEe9Md6UjeuabrUuazrg67iIwnMdNqw": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "SignupLambdaFunction"
+            },
+            "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+          }
+        },
+        "LoginLambdaVersionaYlH9ZKPEB2LDDdC9tmZW6m3buO34a6LLwbfWiHGQ": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "LoginLambdaFunction"
+            },
+            "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+          }
+        },
+        "GetQuizLambdaVersionWxwR5sDl7oEwoHP4r2AqrVEUhRHSRTcnOfbQhidY": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "GetQuizLambdaFunction"
+            },
+            "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+          }
+        },
+        "CreateQuizLambdaVersion1bDJT5fFkJvkVNyYRwLGNxg7I5NyeCihN19JNGVfTg": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "CreateQuizLambdaFunction"
+            },
+            "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+          }
+        },
+        "DeleteQuizLambdaVersionOtIvtKw8L3N3ofiLJuHcS3ANpBOn3Wbt8KEDStU": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "DeleteQuizLambdaFunction"
+            },
+            "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+          }
+        },
+        "AddQuestionLambdaVersion1gMvN6FfLeohqks0OvNrKjUngHSpI8IV35z6r0dbtg": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "AddQuestionLambdaFunction"
+            },
+            "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+          }
+        },
+        "RegisterScoreLambdaVersionlTPTrL0bxUieH1bnB7fj7GOBPirhSxx2cZfyBmsteeI": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "RegisterScoreLambdaFunction"
+            },
+            "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+          }
+        },
+        "GetLeaderboardLambdaVersionigaiVI2CaM9OLW40ue4bNO0dEg0zlm1wuqcywb4r8": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "GetLeaderboardLambdaFunction"
+            },
+            "CodeSha256": "96vTfeJH1jqK01+0tybi93BLqEJbCWZ0NtLO2SlVFvc="
+          }
+        },
+        "ApiGatewayRestApi": {
+          "Type": "AWS::ApiGateway::RestApi",
+          "Properties": {
+            "Name": "dev-quiz-api",
+            "EndpointConfiguration": {
+              "Types": [
+                "EDGE"
+              ]
+            },
+            "Policy": ""
+          }
+        },
+        "ApiGatewayResourceAuth": {
+          "Type": "AWS::ApiGateway::Resource",
+          "Properties": {
+            "ParentId": {
+              "Fn::GetAtt": [
+                "ApiGatewayRestApi",
+                "RootResourceId"
+              ]
+            },
+            "PathPart": "auth",
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            }
+          }
+        },
+        "ApiGatewayResourceAuthSignup": {
+          "Type": "AWS::ApiGateway::Resource",
+          "Properties": {
+            "ParentId": {
+              "Ref": "ApiGatewayResourceAuth"
+            },
+            "PathPart": "signup",
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            }
+          }
+        },
+        "ApiGatewayResourceAuthLogin": {
+          "Type": "AWS::ApiGateway::Resource",
+          "Properties": {
+            "ParentId": {
+              "Ref": "ApiGatewayResourceAuth"
+            },
+            "PathPart": "login",
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            }
+          }
+        },
+        "ApiGatewayResourceQuiz": {
+          "Type": "AWS::ApiGateway::Resource",
+          "Properties": {
+            "ParentId": {
+              "Fn::GetAtt": [
+                "ApiGatewayRestApi",
+                "RootResourceId"
+              ]
+            },
+            "PathPart": "quiz",
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            }
+          }
+        },
+        "ApiGatewayResourceQuizIdVar": {
+          "Type": "AWS::ApiGateway::Resource",
+          "Properties": {
+            "ParentId": {
+              "Ref": "ApiGatewayResourceQuiz"
+            },
+            "PathPart": "{id}",
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            }
+          }
+        },
+        "ApiGatewayResourceQuizIdVarQuestions": {
+          "Type": "AWS::ApiGateway::Resource",
+          "Properties": {
+            "ParentId": {
+              "Ref": "ApiGatewayResourceQuizIdVar"
+            },
+            "PathPart": "questions",
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            }
+          }
+        },
+        "ApiGatewayResourceQuizIdVarScore": {
+          "Type": "AWS::ApiGateway::Resource",
+          "Properties": {
+            "ParentId": {
+              "Ref": "ApiGatewayResourceQuizIdVar"
+            },
+            "PathPart": "score",
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            }
+          }
+        },
+        "ApiGatewayResourceQuizIdVarLeaderboard": {
+          "Type": "AWS::ApiGateway::Resource",
+          "Properties": {
+            "ParentId": {
+              "Ref": "ApiGatewayResourceQuizIdVar"
+            },
+            "PathPart": "leaderboard",
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            }
+          }
+        },
+        "ApiGatewayMethodAuthSignupPost": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "HttpMethod": "POST",
+            "RequestParameters": {},
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceAuthSignup"
+            },
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "ApiKeyRequired": "<REDACTED>",
+            "AuthorizationType": "NONE",
+            "Integration": {
+              "IntegrationHttpMethod": "POST",
+              "Type": "AWS_PROXY",
+              "Uri": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":apigateway:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":lambda:path/2015-03-31/functions/",
+                    {
+                      "Fn::GetAtt": [
+                        "SignupLambdaFunction",
+                        "Arn"
+                      ]
+                    },
+                    "/invocations"
+                  ]
+                ]
+              }
+            },
+            "MethodResponses": []
+          },
+          "DependsOn": [
+            "SignupLambdaPermissionApiGateway"
+          ]
+        },
+        "ApiGatewayMethodAuthLoginPost": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "HttpMethod": "POST",
+            "RequestParameters": {},
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceAuthLogin"
+            },
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "ApiKeyRequired": "<REDACTED>",
+            "AuthorizationType": "NONE",
+            "Integration": {
+              "IntegrationHttpMethod": "POST",
+              "Type": "AWS_PROXY",
+              "Uri": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":apigateway:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":lambda:path/2015-03-31/functions/",
+                    {
+                      "Fn::GetAtt": [
+                        "LoginLambdaFunction",
+                        "Arn"
+                      ]
+                    },
+                    "/invocations"
+                  ]
+                ]
+              }
+            },
+            "MethodResponses": []
+          },
+          "DependsOn": [
+            "LoginLambdaPermissionApiGateway"
+          ]
+        },
+        "ApiGatewayMethodQuizGet": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "HttpMethod": "GET",
+            "RequestParameters": {},
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceQuiz"
+            },
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "ApiKeyRequired": "<REDACTED>",
+            "AuthorizationType": "NONE",
+            "Integration": {
+              "IntegrationHttpMethod": "POST",
+              "Type": "AWS_PROXY",
+              "Uri": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":apigateway:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":lambda:path/2015-03-31/functions/",
+                    {
+                      "Fn::GetAtt": [
+                        "GetQuizLambdaFunction",
+                        "Arn"
+                      ]
+                    },
+                    "/invocations"
+                  ]
+                ]
+              }
+            },
+            "MethodResponses": []
+          },
+          "DependsOn": [
+            "GetQuizLambdaPermissionApiGateway"
+          ]
+        },
+        "ApiGatewayMethodQuizPost": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "HttpMethod": "POST",
+            "RequestParameters": {},
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceQuiz"
+            },
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "ApiKeyRequired": "<REDACTED>",
+            "AuthorizationType": "NONE",
+            "Integration": {
+              "IntegrationHttpMethod": "POST",
+              "Type": "AWS_PROXY",
+              "Uri": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":apigateway:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":lambda:path/2015-03-31/functions/",
+                    {
+                      "Fn::GetAtt": [
+                        "CreateQuizLambdaFunction",
+                        "Arn"
+                      ]
+                    },
+                    "/invocations"
+                  ]
+                ]
+              }
+            },
+            "MethodResponses": []
+          },
+          "DependsOn": [
+            "CreateQuizLambdaPermissionApiGateway"
+          ]
+        },
+        "ApiGatewayMethodQuizIdVarDelete": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "HttpMethod": "DELETE",
+            "RequestParameters": {},
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceQuizIdVar"
+            },
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "ApiKeyRequired": "<REDACTED>",
+            "AuthorizationType": "NONE",
+            "Integration": {
+              "IntegrationHttpMethod": "POST",
+              "Type": "AWS_PROXY",
+              "Uri": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":apigateway:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":lambda:path/2015-03-31/functions/",
+                    {
+                      "Fn::GetAtt": [
+                        "DeleteQuizLambdaFunction",
+                        "Arn"
+                      ]
+                    },
+                    "/invocations"
+                  ]
+                ]
+              }
+            },
+            "MethodResponses": []
+          },
+          "DependsOn": [
+            "DeleteQuizLambdaPermissionApiGateway"
+          ]
+        },
+        "ApiGatewayMethodQuizIdVarQuestionsPost": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "HttpMethod": "POST",
+            "RequestParameters": {},
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceQuizIdVarQuestions"
+            },
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "ApiKeyRequired": "<REDACTED>",
+            "AuthorizationType": "NONE",
+            "Integration": {
+              "IntegrationHttpMethod": "POST",
+              "Type": "AWS_PROXY",
+              "Uri": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":apigateway:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":lambda:path/2015-03-31/functions/",
+                    {
+                      "Fn::GetAtt": [
+                        "AddQuestionLambdaFunction",
+                        "Arn"
+                      ]
+                    },
+                    "/invocations"
+                  ]
+                ]
+              }
+            },
+            "MethodResponses": []
+          },
+          "DependsOn": [
+            "AddQuestionLambdaPermissionApiGateway"
+          ]
+        },
+        "ApiGatewayMethodQuizIdVarScorePost": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "HttpMethod": "POST",
+            "RequestParameters": {},
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceQuizIdVarScore"
+            },
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "ApiKeyRequired": "<REDACTED>",
+            "AuthorizationType": "NONE",
+            "Integration": {
+              "IntegrationHttpMethod": "POST",
+              "Type": "AWS_PROXY",
+              "Uri": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":apigateway:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":lambda:path/2015-03-31/functions/",
+                    {
+                      "Fn::GetAtt": [
+                        "RegisterScoreLambdaFunction",
+                        "Arn"
+                      ]
+                    },
+                    "/invocations"
+                  ]
+                ]
+              }
+            },
+            "MethodResponses": []
+          },
+          "DependsOn": [
+            "RegisterScoreLambdaPermissionApiGateway"
+          ]
+        },
+        "ApiGatewayMethodQuizIdVarLeaderboardGet": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "HttpMethod": "GET",
+            "RequestParameters": {},
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceQuizIdVarLeaderboard"
+            },
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "ApiKeyRequired": "<REDACTED>",
+            "AuthorizationType": "NONE",
+            "Integration": {
+              "IntegrationHttpMethod": "POST",
+              "Type": "AWS_PROXY",
+              "Uri": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":apigateway:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":lambda:path/2015-03-31/functions/",
+                    {
+                      "Fn::GetAtt": [
+                        "GetLeaderboardLambdaFunction",
+                        "Arn"
+                      ]
+                    },
+                    "/invocations"
+                  ]
+                ]
+              }
+            },
+            "MethodResponses": []
+          },
+          "DependsOn": [
+            "GetLeaderboardLambdaPermissionApiGateway"
+          ]
+        },
+        "ApiGatewayDeployment1759358109849": {
+          "Type": "AWS::ApiGateway::Deployment",
+          "Properties": {
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "StageName": "dev"
+          },
+          "DependsOn": [
+            "ApiGatewayMethodAuthSignupPost",
+            "ApiGatewayMethodAuthLoginPost",
+            "ApiGatewayMethodQuizGet",
+            "ApiGatewayMethodQuizPost",
+            "ApiGatewayMethodQuizIdVarDelete",
+            "ApiGatewayMethodQuizIdVarQuestionsPost",
+            "ApiGatewayMethodQuizIdVarScorePost",
+            "ApiGatewayMethodQuizIdVarLeaderboardGet"
+          ]
+        },
+        "SignupLambdaPermissionApiGateway": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "SignupLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Ref": "ApiGatewayRestApi"
+                  },
+                  "/*/*"
+                ]
+              ]
+            }
+          }
+        },
+        "LoginLambdaPermissionApiGateway": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "LoginLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Ref": "ApiGatewayRestApi"
+                  },
+                  "/*/*"
+                ]
+              ]
+            }
+          }
+        },
+        "GetQuizLambdaPermissionApiGateway": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "GetQuizLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Ref": "ApiGatewayRestApi"
+                  },
+                  "/*/*"
+                ]
+              ]
+            }
+          }
+        },
+        "CreateQuizLambdaPermissionApiGateway": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "CreateQuizLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Ref": "ApiGatewayRestApi"
+                  },
+                  "/*/*"
+                ]
+              ]
+            }
+          }
+        },
+        "DeleteQuizLambdaPermissionApiGateway": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "DeleteQuizLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Ref": "ApiGatewayRestApi"
+                  },
+                  "/*/*"
+                ]
+              ]
+            }
+          }
+        },
+        "AddQuestionLambdaPermissionApiGateway": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "AddQuestionLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Ref": "ApiGatewayRestApi"
+                  },
+                  "/*/*"
+                ]
+              ]
+            }
+          }
+        },
+        "RegisterScoreLambdaPermissionApiGateway": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "RegisterScoreLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Ref": "ApiGatewayRestApi"
+                  },
+                  "/*/*"
+                ]
+              ]
+            }
+          }
+        },
+        "GetLeaderboardLambdaPermissionApiGateway": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "GetLeaderboardLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Ref": "ApiGatewayRestApi"
+                  },
+                  "/*/*"
+                ]
+              ]
+            }
+          }
+        },
+        "UsersTable": {
+          "Type": "AWS::DynamoDB::Table",
+          "Properties": {
+            "TableName": "QuizApi-Users",
+            "BillingMode": "PAY_PER_REQUEST",
+            "AttributeDefinitions": [
+              {
+                "AttributeName": "userId",
+                "AttributeType": "S"
+              },
+              {
+                "AttributeName": "username",
+                "AttributeType": "S"
+              }
+            ],
+            "KeySchema": [
+              {
+                "AttributeName": "userId",
+                "KeyType": "HASH"
+              }
+            ],
+            "GlobalSecondaryIndexes": [
+              {
+                "IndexName": "username-index",
+                "KeySchema": [
+                  {
+                    "AttributeName": "username",
+                    "KeyType": "HASH"
+                  }
+                ],
+                "Projection": {
+                  "ProjectionType": "ALL"
+                }
+              }
+            ]
+          }
+        },
+        "QuizzesTable": {
+          "Type": "AWS::DynamoDB::Table",
+          "Properties": {
+            "TableName": "QuizApi-Quizzes",
+            "BillingMode": "PAY_PER_REQUEST",
+            "AttributeDefinitions": [
+              {
+                "AttributeName": "quizId",
+                "AttributeType": "S"
+              },
+              {
+                "AttributeName": "userId",
+                "AttributeType": "S"
+              }
+            ],
+            "KeySchema": [
+              {
+                "AttributeName": "quizId",
+                "KeyType": "HASH"
+              }
+            ],
+            "GlobalSecondaryIndexes": [
+              {
+                "IndexName": "by-user",
+                "KeySchema": [
+                  {
+                    "AttributeName": "userId",
+                    "KeyType": "HASH"
+                  }
+                ],
+                "Projection": {
+                  "ProjectionType": "ALL"
+                }
+              }
+            ]
+          }
+        },
+        "QuestionsTable": {
+          "Type": "AWS::DynamoDB::Table",
+          "Properties": {
+            "TableName": "QuizApi-Questions",
+            "BillingMode": "PAY_PER_REQUEST",
+            "AttributeDefinitions": [
+              {
+                "AttributeName": "quizId",
+                "AttributeType": "S"
+              },
+              {
+                "AttributeName": "questionId",
+                "AttributeType": "S"
+              }
+            ],
+            "KeySchema": [
+              {
+                "AttributeName": "quizId",
+                "KeyType": "HASH"
+              },
+              {
+                "AttributeName": "questionId",
+                "KeyType": "RANGE"
+              }
+            ]
+          }
+        },
+        "LeaderboardTable": {
+          "Type": "AWS::DynamoDB::Table",
+          "Properties": {
+            "TableName": "QuizApi-Leaderboard",
+            "BillingMode": "PAY_PER_REQUEST",
+            "AttributeDefinitions": [
+              {
+                "AttributeName": "quizId",
+                "AttributeType": "S"
+              },
+              {
+                "AttributeName": "userId",
+                "AttributeType": "S"
+              },
+              {
+                "AttributeName": "score",
+                "AttributeType": "N"
+              }
+            ],
+            "KeySchema": [
+              {
+                "AttributeName": "quizId",
+                "KeyType": "HASH"
+              },
+              {
+                "AttributeName": "userId",
+                "KeyType": "RANGE"
+              }
+            ],
+            "GlobalSecondaryIndexes": [
+              {
+                "IndexName": "score-index",
+                "KeySchema": [
+                  {
+                    "AttributeName": "quizId",
+                    "KeyType": "HASH"
+                  },
+                  {
+                    "AttributeName": "score",
+                    "KeyType": "RANGE"
+                  }
+                ],
+                "Projection": {
+                  "ProjectionType": "ALL"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "Outputs": {
+        "ServerlessDeploymentBucketName": {
+          "Value": "serverless-framework-deployments-eu-north-1-a13952c9-c843",
+          "Export": {
+            "Name": "sls-quiz-api-dev-ServerlessDeploymentBucketName"
+          }
+        },
+        "SignupLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "SignupLambdaVersionMaRRQG2a28HAEe9Md6UjeuabrUuazrg67iIwnMdNqw"
+          },
+          "Export": {
+            "Name": "sls-quiz-api-dev-SignupLambdaFunctionQualifiedArn"
+          }
+        },
+        "LoginLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "LoginLambdaVersionaYlH9ZKPEB2LDDdC9tmZW6m3buO34a6LLwbfWiHGQ"
+          },
+          "Export": {
+            "Name": "sls-quiz-api-dev-LoginLambdaFunctionQualifiedArn"
+          }
+        },
+        "GetQuizLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "GetQuizLambdaVersionWxwR5sDl7oEwoHP4r2AqrVEUhRHSRTcnOfbQhidY"
+          },
+          "Export": {
+            "Name": "sls-quiz-api-dev-GetQuizLambdaFunctionQualifiedArn"
+          }
+        },
+        "CreateQuizLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "CreateQuizLambdaVersion1bDJT5fFkJvkVNyYRwLGNxg7I5NyeCihN19JNGVfTg"
+          },
+          "Export": {
+            "Name": "sls-quiz-api-dev-CreateQuizLambdaFunctionQualifiedArn"
+          }
+        },
+        "DeleteQuizLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "DeleteQuizLambdaVersionOtIvtKw8L3N3ofiLJuHcS3ANpBOn3Wbt8KEDStU"
+          },
+          "Export": {
+            "Name": "sls-quiz-api-dev-DeleteQuizLambdaFunctionQualifiedArn"
+          }
+        },
+        "AddQuestionLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "AddQuestionLambdaVersion1gMvN6FfLeohqks0OvNrKjUngHSpI8IV35z6r0dbtg"
+          },
+          "Export": {
+            "Name": "sls-quiz-api-dev-AddQuestionLambdaFunctionQualifiedArn"
+          }
+        },
+        "RegisterScoreLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "RegisterScoreLambdaVersionlTPTrL0bxUieH1bnB7fj7GOBPirhSxx2cZfyBmsteeI"
+          },
+          "Export": {
+            "Name": "sls-quiz-api-dev-RegisterScoreLambdaFunctionQualifiedArn"
+          }
+        },
+        "GetLeaderboardLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "GetLeaderboardLambdaVersionigaiVI2CaM9OLW40ue4bNO0dEg0zlm1wuqcywb4r8"
+          },
+          "Export": {
+            "Name": "sls-quiz-api-dev-GetLeaderboardLambdaFunctionQualifiedArn"
+          }
+        },
+        "ServiceEndpoint": {
+          "Description": "URL of the service endpoint",
+          "Value": {
+            "Fn::Join": [
+              "",
+              [
+                "https://",
+                {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                ".execute-api.",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ".",
+                {
+                  "Ref": "AWS::URLSuffix"
+                },
+                "/dev"
+              ]
+            ]
+          },
+          "Export": {
+            "Name": "sls-quiz-api-dev-ServiceEndpoint"
+          }
+        }
+      }
+    }
+  }
+}

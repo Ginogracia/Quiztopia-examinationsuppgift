@@ -1,0 +1,181 @@
+service: quiz-api
+frameworkVersion: "4"
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: eu-north-1
+  environment:
+    JWT_SECRET: ${env:JWT_SECRET, "dev-secret"}
+    USERS_TABLE: ${env:USERS_TABLE, "QuizApi-Users"}
+    QUIZZES_TABLE: ${env:QUIZZES_TABLE, "QuizApi-Quizzes"}
+    QUESTIONS_TABLE: ${env:QUESTIONS_TABLE, "QuizApi-Questions"}
+    LEADERBOARD_TABLE: ${env:LEADERBOARD_TABLE, "QuizApi-Leaderboard"}
+    LEADERBOARD_SCORE_INDEX: "score-index"
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:PutItem
+            - dynamodb:GetItem
+            - dynamodb:UpdateItem
+            - dynamodb:DeleteItem
+            - dynamodb:BatchWriteItem
+            - dynamodb:Query
+            - dynamodb:Scan
+          Resource:
+            - arn:aws:dynamodb:${self:provider.region}:*:table/${env:USERS_TABLE, "QuizApi-Users"}
+            - arn:aws:dynamodb:${self:provider.region}:*:table/${env:USERS_TABLE, "QuizApi-Users"}/index/username-index   # 👈 add this
+            - arn:aws:dynamodb:${self:provider.region}:*:table/${env:QUIZZES_TABLE, "QuizApi-Quizzes"}
+            - arn:aws:dynamodb:${self:provider.region}:*:table/${env:QUIZZES_TABLE, "QuizApi-Quizzes"}/index/by-user
+            - arn:aws:dynamodb:${self:provider.region}:*:table/${env:QUESTIONS_TABLE, "QuizApi-Questions"}
+            - arn:aws:dynamodb:${self:provider.region}:*:table/${env:LEADERBOARD_TABLE, "QuizApi-Leaderboard"}
+            - arn:aws:dynamodb:${self:provider.region}:*:table/${env:LEADERBOARD_TABLE, "QuizApi-Leaderboard"}/index/score-index
+
+
+plugins:
+  - serverless-offline
+
+functions:
+  signup:
+    handler: src/handlers/auth.signup
+    events:
+      - http:
+          path: auth/signup
+          method: post
+  login:
+    handler: src/handlers/auth.login
+    events:
+      - http:
+          path: auth/login
+          method: post
+
+  getQuiz:
+    handler: src/handlers/quiz.getQuiz
+    events:
+      - http:
+          path: quiz
+          method: get
+
+  createQuiz:
+    handler: src/handlers/quiz.createQuiz
+    events:
+      - http:
+          path: quiz
+          method: post
+
+  deleteQuiz:
+    handler: src/handlers/quiz.deleteQuiz
+    events:
+      - http:
+          path: quiz/{id}
+          method: delete
+
+  addQuestion:
+    handler: src/handlers/question.addQuestion
+    events:
+      - http:
+          path: quiz/{id}/questions
+          method: post
+
+  registerScore:
+    handler: src/handlers/leaderboard.registerScore
+    events:
+      - http:
+          path: quiz/{id}/score
+          method: post
+
+  getLeaderboard:
+    handler: src/handlers/leaderboard.getLeaderboard
+    events:
+      - http:
+          path: quiz/{id}/leaderboard
+          method: get
+
+resources:
+  Resources:
+    UsersTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${env:USERS_TABLE, "QuizApi-Users"}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: userId
+            AttributeType: S
+          - AttributeName: username
+            AttributeType: S
+        KeySchema:
+          - AttributeName: userId
+            KeyType: HASH
+        GlobalSecondaryIndexes:
+          - IndexName: username-index
+            KeySchema:
+              - AttributeName: username
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL
+
+    QuizzesTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${env:QUIZZES_TABLE, "QuizApi-Quizzes"}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: quizId
+            AttributeType: S
+          - AttributeName: userId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: quizId
+            KeyType: HASH
+        GlobalSecondaryIndexes:
+          - IndexName: by-user
+            KeySchema:
+              - AttributeName: userId
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL
+
+    QuestionsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${env:QUESTIONS_TABLE, "QuizApi-Questions"}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: quizId
+            AttributeType: S
+          - AttributeName: questionId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: quizId
+            KeyType: HASH
+          - AttributeName: questionId
+            KeyType: RANGE
+
+    LeaderboardTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${env:LEADERBOARD_TABLE, "QuizApi-Leaderboard"}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: quizId
+            AttributeType: S
+          - AttributeName: userId
+            AttributeType: S
+          - AttributeName: score
+            AttributeType: N
+        KeySchema:
+          - AttributeName: quizId
+            KeyType: HASH
+          - AttributeName: userId
+            KeyType: RANGE
+        GlobalSecondaryIndexes:
+          - IndexName: score-index
+            KeySchema:
+              - AttributeName: quizId
+                KeyType: HASH
+              - AttributeName: score
+                KeyType: RANGE
+            Projection:
+              ProjectionType: ALL

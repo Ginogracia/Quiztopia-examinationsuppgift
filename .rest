@@ -1,0 +1,64 @@
+@base = https://e89h2m8isg.execute-api.eu-north-1.amazonaws.com/dev
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJhNTFlZGYwNS02MjIzLTQyMWUtOWNjMi1lMDU0NWVjZDFhNjAiLCJ1c2VybmFtZSI6Imdpbm8iLCJpYXQiOjE3NTkzNTY5MDMsImV4cCI6MTc1OTQwMDEwM30.8BpOBBzNVOB-avh03MApifGdn1ZkRhUGyxDPYz-pZ_U
+
+### Signup a new user
+POST {{base}}/auth/signup
+Content-Type: application/json
+
+{
+  "username": "gino",
+  "password": "pass123"
+}
+
+### Login to get JWT token
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "gino",
+  "password": "pass123"
+}
+
+### Create a quiz (requires token)
+POST {{base}}/quiz
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Capital Cities Quiz"
+}
+
+### Add a question 
+POST {{base}}/quiz/b7a747a4-f28a-4fee-a296-1dcf3369e513/questions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "question": "What is the largest city in Sweden?",
+  "answer": "Stockholm",
+  "lon": 18.0686,
+  "lat": 59.3293
+}
+
+### Get all quizzes (public)
+GET {{base}}/quiz
+
+### Get a specific quiz with questions
+GET {{base}}/quiz?id=b7a747a4-f28a-4fee-a296-1dcf3369e513
+
+### Register a score 
+POST {{base}}/quiz/b7a747a4-f28a-4fee-a296-1dcf3369e513/score
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "score": 10
+}
+
+### Get leaderboard for a quiz
+GET {{base}}/quiz/b7a747a4-f28a-4fee-a296-1dcf3369e513/leaderboard
+
+
+### Remove quiz through quizID
+DELETE https://e89h2m8isg.execute-api.eu-north-1.amazonaws.com/dev/quiz/b7a747a4-f28a-4fee-a296-1dcf3369e513
+Authorization: Bearer {{token}}
